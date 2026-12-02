@@ -5,7 +5,7 @@
     "dev": "tsx src/index.ts"
   },
   "dependencies": {
-    "@eventra_dev/eventra-sdk": "^2.1.2",
+    "@eventra_dev/eventra-sdk": "^2.2.0",
     "express": "^4.19.2"
   },
   "devDependencies": {

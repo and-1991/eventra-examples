@@ -14,7 +14,7 @@ Working examples and a test bench for the **Eventra SDK**, **CLI** and **framewo
 
 | Package | Version | Role |
 |---|---|---|
-| [`@eventra_dev/eventra-sdk`](https://www.npmjs.com/package/@eventra_dev/eventra-sdk) | **2.1.2** | Send events from browser, Node.js and edge runtimes — batching, retry, circuit breaker, idempotency |
+| [`@eventra_dev/eventra-sdk`](https://www.npmjs.com/package/@eventra_dev/eventra-sdk) | **2.2.0** | Send events from browser, Node.js and edge runtimes — batching, retry, circuit breaker, idempotency |
 | [`@eventra_dev/eventra-cli`](https://www.npmjs.com/package/@eventra_dev/eventra-cli) | **2.7.4** | Statically discover event names (`sync` / `check` / `watch` / `send`), cross-file wrappers, third-party `sinks` |
 | [`@eventra_dev/cli-plugin-vue`](https://www.npmjs.com/package/@eventra_dev/cli-plugin-vue) | **1.3.4** | `.vue` SFCs (Vue, Nuxt) |
 | [`@eventra_dev/cli-plugin-svelte`](https://www.npmjs.com/package/@eventra_dev/cli-plugin-svelte) | **1.3.3** | declarative `event="..."` in `.svelte` |
@@ -52,10 +52,11 @@ Real output and a step-by-step Vue session: [docs/DEMO.md](./docs/DEMO.md).
 | [Angular](./examples/frontend/angular) | yes | `cli-plugin-angular` | yes |
 | [Next.js](./examples/frontend/next) · [Vanilla](./examples/frontend/vanilla) | native | — | yes |
 | [Node](./examples/backend/node) · [Express](./examples/backend/express) · [Fastify](./examples/backend/fastify) · [Hono](./examples/backend/hono) · [NestJS](./examples/backend/nestjs) | native | — | yes |
+| [Anonymous visitors to user](./examples/identity/anonymous-merge) (SDK 2.2.0: `withRequest()`, `eventra_aid` cookie) | native, except `withRequest()` chains ([FINDINGS #17](./docs/FINDINGS.md)) | — | yes |
 | [Cloudflare Workers](./examples/runtimes/cloudflare) · [Vercel](./examples/runtimes/vercel) | native | — | yes |
 | [PostHog](./examples/analytics/posthog) · [Segment](./examples/analytics/segment) · [Amplitude](./examples/analytics/amplitude) · [GA4](./examples/analytics/ga4) | via `sinks` | — | uses your analytics SDK |
 
-Dev scripts: `pnpm dev:<react|vue|nuxt|astro|svelte|vanilla|angular|next|node|express|fastify|hono|nest|vercel|posthog|segment|amplitude|ga4>`, `pnpm test:cf`.
+Dev scripts: `pnpm dev:<anonymous|react|vue|nuxt|astro|svelte|vanilla|angular|next|node|express|fastify|hono|nest|vercel|posthog|segment|amplitude|ga4>`, `pnpm test:cf`.
 
 ## Tests
 

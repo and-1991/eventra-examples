@@ -1,7 +1,7 @@
 # Eventra + Cloudflare Workers
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.1 / eventra-sdk 2.1.1: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
+<sub>Real session on eventra-cli 2.7.4 / eventra-sdk 2.2.0: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
 
 Cloudflare Workers + **Eventra SDK** + **Eventra CLI**.
 

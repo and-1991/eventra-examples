@@ -9,6 +9,7 @@
     "dev:fastify": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/backend/fastify dev\"",
     "dev:hono": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/backend/hono dev\"",
     "dev:nest": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/backend/nestjs start:dev\"",
+    "dev:anonymous": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/identity/anonymous-merge dev\"",
     "dev:node": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/backend/node dev\"",
     "dev:angular": "concurrently \"pnpm dev:mock\" \"cd examples/frontend/angular && pnpm dev\"",
     "dev:astro": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/frontend/astro dev\"",

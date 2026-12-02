@@ -117,6 +117,47 @@ Each client-side item has a test (`tools/cli-feature-tests/run-2.7.0.mjs`, `tool
 - Angular 1.3.4 / 1.3.5: expression errors give line and column, `(line 3, column 20)` for an external template and `(line 2, column 20 of the template)` for an inline one (1-based; the plugin README says so since 1.3.5; 1.3.3 left the compiler's own 0-based `template.html@L:C` in the message, per the diff of the published packages).
 - Fixed in 2.7.1: a wrapper declared with a TypeScript `this:` parameter (`function f(this: X, name: string)`) was losing its event through `.call` / `.apply`, silently; the `this:` parameter is no longer counted as an argument (verified for a plain call, `.call`, `.apply`, and a second parameter) ([FINDINGS #15](./FINDINGS.md#test-coverage--known-issues)).
 
+## 10. Claims of the 2.7.3 / 2.7.4 / SDK 2.2.0 release notes (2026-12-02)
+
+Tests: `tools/cli-feature-tests/run-2.7.4.mjs`, `tools/sdk-feature-tests/run-2.2.0.mjs`, `browser-run-2.2.0.mjs`; a runnable story in [`examples/identity/anonymous-merge`](../examples/identity/anonymous-merge). The server-side items of the notes (migration, rollup, merge rules, dashboard switch, audit log, owner-only routes, retention) cannot be tested from this repo.
+
+What holds:
+
+- Nested constants (2.7.3): `E.A.name`, `E.A.B.C.name`, element access on any step, imports and re-exports, `as const`, a later key winning over an earlier one. One name is found per catalog entry that is actually used; unused entries are not events.
+- Rest tuple wrappers (2.7.4): `...[event, props]: [string, object?]`, an argument before the rest parameter, a hole (`...[, event]`), an object pattern inside the tuple, a local alias, arrow functions and class methods.
+- SDK 2.2.0 in Chromium: the anonymous id is created, kept in localStorage and in the `eventra_aid` cookie (path `/`, `SameSite=Lax`, about a year, not HttpOnly), sent with every event, shared by tabs, replaced by `reset()` in every tab; `persistQueue: false`, `anonymousIdCookie: false` and `anonymousId: false` do what the options table says; a damaged id in storage or in the cookie is replaced. On servers `withRequest()`, `withUser(id, { anonymousId })` and `track({ anonymousId })` carry the ids with the documented priority, invalid ids are not sent, `anonymousIdFromRequest()` reads a Node or Express request, a Fetch `Request`, `Headers`, the cookie text and never throws. An API that refuses the field (400 or 422) gets one retry without it, and the page stays without it; another refusal costs one extra request and is dropped; a batch with no id makes no extra request.
+
+What stays dynamic on purpose (reported, never guessed): `let` / `var` objects, a value from a call, a computed key, an object spread the scan cannot see, a cycle, a chain longer than 8 steps. The flat-object branch still resolves a `let` object (the new branch requires `const`; upstream left them different).
+
+What is not covered (each pinned by a test, so a fix is noticed):
+
+| Not covered | Behaviour | Where |
+|---|---|---|
+| `tracker.withRequest(req, id).track("x")` | not found, silent ([FINDINGS #17](./FINDINGS.md)) | `run-2.7.4.mjs` section 6 |
+| Rest tuple with its own `...rest`, plain array parameter `([event])` | not found, silent ([FINDINGS #18](./FINDINGS.md)) | section 4 |
+| `args[0]` on a rest array, `track(category, action)` building one name from two arguments | reported as dynamic | section 4 |
+| A constant inside a `namespace` | not followed (reported as dynamic) | section 1 |
+| `anonymousIdFromRequest(await cookies())` with a bare Next.js store | `undefined` ([FINDINGS #16](./FINDINGS.md)) | `run-2.2.0.mjs` A1b |
+| Safari's 7-day cap on storage written by script | not testable in Chromium (listed upstream) | - |
+| Dashboard switch, owner-only routes, retention of links, audit log, event deletion | server side, no access from here | - |
+
+### Real third-party repositories, CLI 2.7.2 against 2.7.4 (2026-12-02)
+
+Shallow clones of public repositories (commits in the second column), scanned with the published CLI after `eventra init -y` in a fresh copy each time. Event lists were compared with `diff`.
+
+| Repository | Commit | Sinks | 2.7.2 | 2.7.4 | Comment |
+|---|---|---|---|---|---|
+| saleor-dashboard | cb6fb6e | posthog | 0 events | **32 events** | typed `trackEvent(...[event, props])` is a rest tuple wrapper (2.7.4); 6 dynamic names unchanged |
+| midday | 5158731 | `{ "callee": "track", "nameProperty": "event" }` added by hand | 0 events, 80 dynamic | **57 events, 3 dynamic** | `track({ event: LogEvents.X.name })`: nested const objects (2.7.3); with no rule at all (what `init -y` writes) both versions find 0, the call is a function of their own, not a preset |
+| papermark | ed19717 | posthog, ga4 | 61 | 61 | identical lists, 1 dynamic name |
+| logto | 9a8622f | posthog | 6 | 6 | identical lists |
+| dub | 6b463b4 | none detected | 0, 2 dynamic | 0, 2 dynamic | identical; no events found, not investigated why |
+| outline | 307b385 | none detected | 0 | 0 | `Analytics.track(category, action)` builds one name from two arguments: not supported ([FINDINGS #18](./FINDINGS.md) lists the shape) |
+
+Nothing that resolved on 2.7.2 stopped resolving on 2.7.4. The counts differ from the ones in the upstream notes for papermark (61 here, 66 there) because the config differs (`init -y` against the notes' own config); the 2.7.2 to 2.7.4 comparison is made with the same config on both sides.
+
+Reading the SDK 2.2.0 behaviour that the notes leave open: the anonymous id is shared by all API keys on one site (the cookie is per site); if only localStorage was cleared, the id is restored from the cookie; an invalid hand-given id is sent as no id (the SDK's own id is not substituted).
+
 ## 6. Not tested here
 
 - Windows and macOS (suites ran on Linux, Node 24 only; CI uses Node 20).

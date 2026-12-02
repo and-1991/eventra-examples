@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anonymous visitor demo</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1b1f24; }
+  button { font: inherit; padding: .4rem .8rem; margin: 0 .4rem .4rem 0; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  td, th { border: 1px solid #d0d7de; padding: .3rem .6rem; text-align: left; font-family: ui-monospace, monospace; font-size: 13px; }
+  th { background: #f6f8fa; }
+  .muted { color: #57606a; }
+</style>
+</head>
+<body>
+<h1>Anonymous visitor, then a user</h1>
+<p class="muted">Browse first, then sign in. Eventra links the visitor to the user, so what happened before sign-in counts for the person.</p>
+<table>
+  <tr><th>Visitor id (this browser)</th><td id="visitor">-</td></tr>
+  <tr><th>Cookie eventra_aid</th><td id="cookie">-</td></tr>
+  <tr><th>User (identify)</th><td id="user">nobody</td></tr>
+  <tr><th>Visitor the server reads</th><td id="server">-</td></tr>
+</table>
+<p>
+  <button id="pricing">View pricing</button>
+  <button id="docs">Open docs</button>
+  <button id="signin">Sign in as user_42</button>
+  <button id="signout">Sign out (reset)</button>
+</p>
+<h3>Events sent (name, user, visitor)</h3>
+<table id="log"><tr><th>name</th><th>userId</th><th>anonymousId</th></tr></table>
+<script type="module">
+  import { Eventra } from "/sdk/index.mjs";
+  const tracker = new Eventra({ apiKey: "test", endpoint: "http://localhost:4000/track", flushInterval: 1000, identifyHint: false });
+
+  const log = (name) => {
+    const row = document.createElement("tr");
+    for (const v of [name, tracker.getUserId() ?? "-", tracker.getAnonymousId() ?? "-"]) {
+      const td = document.createElement("td"); td.textContent = v; row.append(td);
+    }
+    document.getElementById("log").append(row);
+  };
+  const track = (name) => { tracker.track(name); log(name); };
+  const show = async () => {
+    document.getElementById("visitor").textContent = tracker.getAnonymousId() ?? "-";
+    document.getElementById("cookie").textContent = (document.cookie.match(/eventra_aid=([^;]+)/) ?? [])[1] ?? "-";
+    document.getElementById("user").textContent = tracker.getUserId() ?? "nobody";
+    document.getElementById("server").textContent = (await (await fetch("/whoami")).json()).visitor ?? "-";
+  };
+
+  document.getElementById("pricing").onclick = () => { track("pricing_viewed"); show(); };
+  document.getElementById("docs").onclick = () => { track("docs_opened"); show(); };
+  document.getElementById("signin").onclick = async () => {
+    // the server sends user_signed_in with the user AND the visitor (read from the cookie)
+    await fetch("/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ userId: "user_42" }) });
+    tracker.identify("user_42"); // the browser's events carry the user from now on
+    track("dashboard_opened");
+    show();
+  };
+  document.getElementById("signout").onclick = () => { track("signed_out"); tracker.reset(); show(); };
+  window.__tracker = tracker;
+  show();
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
     "dev": "astro dev"
   },
   "dependencies": {
-    "@eventra_dev/eventra-sdk": "^2.1.2",
+    "@eventra_dev/eventra-sdk": "^2.2.0",
     "astro": "^4.0.0"
   },
   "devDependencies": {

@@ -2,9 +2,9 @@
 
 ![demo](../assets/demo.gif)
 
-The GIF replays a real session (commands and output captured from actual runs on 2026-11-16, then rendered to frames). Flow (run on a throw-away copy of the example, the real files are untouched): `sync` finds 14 events → add a `<TrackedButton>` → `sync` finds 15 → remove it → `check` exits 1 on the stale event → `sync && check` is green → SDK call reaches the mock server (`TRACK HIT`).
+The GIF replays a real session (commands and output captured from actual runs on 2026-12-02, then rendered to frames). Flow (run on a throw-away copy of the example, the real files are untouched): `sync` finds 14 events → add a `<TrackedButton>` → `sync` finds 15 → remove it → `check` exits 1 on the stale event → `sync && check` is green → SDK call reaches the mock server (`TRACK HIT`).
 
-Real, unedited output captured on **eventra-cli 2.7.1 + cli-plugin-vue 1.3.3** (2026-11-16), from a copy of `examples/frontend/vue`:
+Real, unedited output captured on **eventra-cli 2.7.4 + cli-plugin-vue 1.3.4** (2026-12-02), from a copy of `examples/frontend/vue`:
 
 ```text
 $ eventra sync
@@ -44,7 +44,7 @@ Component / route → trackFeature() → tracker.track()
 
 ## Re-record
 
-All 21 GIFs are rendered from real runs by `tools/record-gifs/record.sh` (needs Python with Pillow and free ports 3000 and 4000; about 15 minutes, mostly the server examples and `pnpm verify`).
+All 22 GIFs are rendered from real runs by `tools/record-gifs/record.sh` (needs Python with Pillow and free ports 3000 and 4000; about 15 minutes, mostly the server examples and `pnpm verify`).
 
 ## Live version (60 s)
 

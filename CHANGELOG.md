@@ -10,6 +10,24 @@ Switch between versions: `pnpm use-version v1.2.0` (see [docs/VERSIONS.md](./doc
 
 _Nothing yet._
 
+## [1.6.0] — 2026-12-02
+
+Pinned: **cli 2.7.4 · sdk 2.2.0 · vue 1.3.4 · svelte 1.3.3 · astro 1.3.3 · angular 1.3.6**
+
+### Changed
+- `@eventra_dev/eventra-sdk` 2.1.2 → 2.2.0 ([npm](https://www.npmjs.com/package/@eventra_dev/eventra-sdk/v/2.2.0)): anonymous visitors merged into their user.
+- `run-2.1.0.mjs` I1 and I4 no longer pin `2.1.x` and the one-argument `withUser` signature.
+
+### Added
+- `tools/sdk-feature-tests/run-2.2.0.mjs` (69 checks) and `browser-run-2.2.0.mjs` (35 checks, Chromium) for SDK 2.2.0; `tools/cli-feature-tests/run-2.7.4.mjs` (48 checks) for CLI 2.7.3 and 2.7.4 (nested const objects, rest tuple wrappers, what stays dynamic).
+- Example `examples/identity/anonymous-merge` (`pnpm dev:anonymous`): a real page and an Express server showing the visitor id, the `eventra_aid` cookie, `withRequest()` at sign-in and `reset()` at sign-out.
+- Findings 16 to 18 in [docs/FINDINGS.md](./docs/FINDINGS.md) and section 10 of [docs/CLI-LIMITATIONS.md](./docs/CLI-LIMITATIONS.md) with a table of what is not covered.
+
+### Verified
+- CLI 484 / 484, SDK 178 / 178, browser 91 / 91, `verify:cli` 0 failures, full `pnpm verify` ALL PASSED (0 CLI, 0 SDK failures, 15 requests at the mock server). All 22 GIFs re-recorded (new one for `identity/anonymous-merge`), `capture.py` knows the new example.
+- CLI 2.7.2 against 2.7.4 on real repositories (same config): saleor-dashboard 0 to 32 events, midday 0 to 57 (with a `callee` rule), papermark, logto, dub and outline unchanged; table in docs/CLI-LIMITATIONS.md section 10. Server-side items of the release notes (migration, rollup, dashboard, retention) cannot be tested from this repo.
+- Not covered, each pinned by a test: `withRequest(req).track()` is not found by the CLI (silent); a rest tuple with `...rest` and a plain array parameter are not followed (silent); a bare Next.js `cookies()` store is not read by `anonymousIdFromRequest()`.
+
 ## [1.5.3] — 2026-11-28
 
 Pinned: **cli 2.7.4 · sdk 2.1.2 · vue 1.3.4 · svelte 1.3.3 · astro 1.3.3 · angular 1.3.6**

@@ -7,7 +7,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@eventra_dev/eventra-sdk": "^2.1.2",
+    "@eventra_dev/eventra-sdk": "^2.2.0",
     "nuxt": "latest"
   },
   "devDependencies": {

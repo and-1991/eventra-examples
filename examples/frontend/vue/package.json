@@ -6,7 +6,7 @@
     "dev": "vite"
   },
   "dependencies": {
-    "@eventra_dev/eventra-sdk": "^2.1.2",
+    "@eventra_dev/eventra-sdk": "^2.2.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {

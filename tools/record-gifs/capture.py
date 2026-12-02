@@ -37,6 +37,9 @@ SDK = {
     'runtimes/vercel': ('next dev & curl localhost:3000/api/track',
                         "setsid pnpm exec next dev -p 3000 >/dev/null 2>&1 & P=$!; sleep 14 && curl -sf http://localhost:3000/api/track >/dev/null; "
                         "sleep 6; kill -9 -- -$P 2>/dev/null || kill -9 $P 2>/dev/null || true"),
+    'identity/anonymous-merge': ("node server.js & curl -b eventra_aid=anon_demo_0123456789 -d '{\"userId\":\"user_42\"}' :3100/login",
+                                 "setsid node server.js >/dev/null 2>&1 & P=$!; sleep 3 && curl -sf -b 'eventra_aid=anon_demo_0123456789' -H 'content-type: application/json' "
+                                 "-d '{\"userId\":\"user_42\"}' http://localhost:3100/login >/dev/null; sleep 6; kill -9 -- -$P 2>/dev/null || kill -9 $P 2>/dev/null || true"),
     'frontend/react': ('trackReactPageView()', tsx_e('trackReactPageView', ('./src/events.ts', 'trackReactPageView();'))),
     'frontend/vue': ("trackFeature('vue_page_view')", tsx_e('trackFeature', ('./src/tracker.ts', "trackFeature('vue_page_view');"))),
     'frontend/svelte': ('trackSveltePageView()', tsx_e('trackSveltePageView', ('./src/lib/events.ts', 'trackSveltePageView();'))),

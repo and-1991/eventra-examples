@@ -361,7 +361,7 @@ await step("I package", async () => {
   const pkgDir = path.dirname(path.dirname(require.resolve("@eventra_dev/eventra-sdk")));
   const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
   const readme = fs.readFileSync(path.join(pkgDir, "README.md"), "utf8");
-  record("I1 version is 2.1.x", /^2\.1\.\d+$/.test(pkg.version), pkg.version);
+  record("I1 version is 2.1.x or newer 2.x", /^2\.([1-9]\d*)\.\d+$/.test(pkg.version), pkg.version);
   // 2.1.1: the README now shows identify()/reset() in the Browser section and withUser() in Serverless
   const section = (h) => readme.slice(readme.indexOf(`### ${h}`), readme.indexOf("---", readme.indexOf(`### ${h}`)));
   record("I1b README (2.1.1): Browser section shows identify() and reset(); Serverless shows withUser()",
@@ -370,7 +370,7 @@ await step("I package", async () => {
   record("I3 README has an \"Identify users\" section", /^## Identify users$/m.test(readme), "");
   const dts = fs.readFileSync(path.join(pkgDir, "dist", "index.d.ts"), "utf8");
   record("I4 types: identify, reset, getUserId, withUser, EventraScope export, userId null, identifyHint",
-    ["identify(userId: string | number): void", "reset(): void", "getUserId(): string | undefined", "withUser(userId: string | number | null | undefined): EventraScope", "type EventraScope", "userId?: string | number | null", "identifyHint?: boolean"].every((s) => dts.includes(s)), "");
+    ["identify(userId: string | number): void", "reset(): void", "getUserId(): string | undefined", "withUser(userId: string | number | null | undefined", "type EventraScope", "userId?: string | number | null", "identifyHint?: boolean"].every((s) => dts.includes(s)), "");
   const cjs = await child("cjs", `import { createRequire } from "node:module"; const r = createRequire(import.meta.url); const { Eventra } = r("@eventra_dev/eventra-sdk"); const t = new Eventra({ apiKey: "k", disableTimer: true, autoFlushOnExit: false }); console.log(typeof t.withUser, typeof t.identify, typeof t.reset, typeof t.getUserId); t.destroy();`);
   record("I5 CommonJS build has the new methods", cjs.stdout.trim() === "function function function function", cjs.stdout + cjs.stderr);
 });
