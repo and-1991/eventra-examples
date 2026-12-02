@@ -33,7 +33,7 @@
     "dev:vercel": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/runtimes/vercel dev\""
   },
   "devDependencies": {
-    "@eventra_dev/eventra-cli": "^2.7.4",
+    "@eventra_dev/eventra-cli": "^2.7.5",
     "concurrently": "^9.2.1"
   }
 }

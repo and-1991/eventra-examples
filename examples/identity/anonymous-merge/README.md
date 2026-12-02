@@ -1,7 +1,7 @@
 # Eventra: anonymous visitors merged into their user
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.4 / eventra-sdk 2.2.0: `sync`, `check`, detected events, and the sign-in event reaching the mock server with a user and a visitor.</sub>
+<sub>Real session on eventra-cli 2.7.5 / eventra-sdk 2.2.1: `sync`, `check`, detected events, and the sign-in event reaching the mock server with a user and a visitor.</sub>
 
 Added for eventra-sdk 2.2.0. A visitor who browses before signing in has no `userId`, so those events used to count for nobody. With an anonymous id on every event, the first event that carries the id together with a user id tells Eventra who the visitor is.
 
@@ -45,8 +45,8 @@ Open the page, click View pricing, Open docs, Sign in. The mock server prints ea
 ## Not covered, or different from what you might expect
 
 - Nothing moves on its own: counting anonymous visitors is off per project until the owner turns it on, and an SDK older than 2.2.0 sends no id.
-- `eventra sync` does not find `tracker.withRequest(req, id).track("x")` (chain, variable or `?.`), unlike `withUser()`. Declare the type to make it visible: `const scope: EventraScope = tracker.withRequest(req, id)`. `eventra sync` on this example therefore finds only `checkout_completed` (the browser events live in an inline page script, which the CLI does not scan); see [FINDINGS #17](../../../docs/FINDINGS.md).
-- `anonymousIdFromRequest(await cookies())` with a bare Next.js `cookies()` store returns `undefined` although the type doc names it; pass `{ cookies: await cookies() }` or the request headers ([FINDINGS #16](../../../docs/FINDINGS.md)).
+- `eventra sync` finds `checkout_completed` and `user_signed_in` (the `withUser()` and `withRequest()` calls). `withRequest()` needs eventra-cli 2.7.5 or newer: 2.7.4 missed it without a message ([FINDINGS #17](../../../docs/FINDINGS.md)). The browser events live in an inline page script, which the CLI does not scan.
+- In Next.js 15 and later `cookies()` returns a Promise: write `tracker.withRequest(await cookies(), userId)`. Without `await` the visitor is not read. The bare store is read since eventra-sdk 2.2.1; 2.2.0 returned `undefined` ([FINDINGS #16](../../../docs/FINDINGS.md)).
 - Safari limits storage written by script to 7 days; a cookie set by your own server would last longer (listed upstream as a follow-up).
 - Consent: the id is a persistent identifier on the visitor's device. Where the law needs consent first, create the tracker afterwards, or use `persistQueue: false`, `anonymousIdCookie: false` or `anonymousId: false`.
 - Real behaviour of every point above is asserted in `tools/sdk-feature-tests/run-2.2.0.mjs` and `browser-run-2.2.0.mjs`.

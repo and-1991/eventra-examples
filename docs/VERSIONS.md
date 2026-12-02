@@ -6,7 +6,8 @@ This repo is versioned with git tags. Each tag pins a specific set of Eventra pa
 
 | Repo version | Date | eventra-cli | eventra-sdk | vue | svelte | astro | angular | Highlights |
 |---|---|---|---|---|---|---|---|---|
-| **v1.6.0** | 2026-12-02 | 2.7.4 | 2.2.0 | 1.3.4 | 1.3.3 | 1.3.3 | 1.3.6 | sdk 2.2.0 (anonymous visitors), cli 2.7.3 / 2.7.4 covered; suites 484 + 178 + 91, `pnpm verify` green, all 22 GIFs re-recorded; new example `identity/anonymous-merge`; 3 open findings |
+| **v1.6.1** | 2026-12-02 | 2.7.5 | 2.2.1 | 1.3.4 | 1.3.3 | 1.3.3 | 1.3.6 | cli 2.7.5 and sdk 2.2.1 fix findings 16 to 18 found in 1.6.0 (checked here, tests turned into ordinary checks); suites 497 + 182 + 91, `pnpm verify` green, all 22 GIFs re-recorded |
+| v1.6.0 | 2026-12-02 | 2.7.4 | 2.2.0 | 1.3.4 | 1.3.3 | 1.3.3 | 1.3.6 | sdk 2.2.0 (anonymous visitors), cli 2.7.3 / 2.7.4 covered; suites 484 + 178 + 91, `pnpm verify` green, all 22 GIFs re-recorded; new example `identity/anonymous-merge`; 3 open findings |
 | v1.5.3 | 2026-11-28 | 2.7.4 | 2.1.2 | 1.3.4 | 1.3.3 | 1.3.3 | 1.3.6 | automatic update |
 | v1.5.2 | 2026-11-27 | 2.7.3 | 2.1.2 | 1.3.4 | 1.3.3 | 1.3.3 | 1.3.6 | automatic update |
 | v1.5.1 | 2026-11-20 | 2.7.2 | 2.1.2 | 1.3.4 | 1.3.3 | 1.3.3 | 1.3.6 | automatic update |

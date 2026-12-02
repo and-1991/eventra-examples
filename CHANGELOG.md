@@ -10,6 +10,21 @@ Switch between versions: `pnpm use-version v1.2.0` (see [docs/VERSIONS.md](./doc
 
 _Nothing yet._
 
+## [1.6.1] — 2026-12-02
+
+Pinned: **cli 2.7.5 · sdk 2.2.1 · vue 1.3.4 · svelte 1.3.3 · astro 1.3.3 · angular 1.3.6**
+
+### Changed
+- `@eventra_dev/eventra-cli` 2.7.4 → 2.7.5 ([npm](https://www.npmjs.com/package/@eventra_dev/eventra-cli/v/2.7.5)) and `@eventra_dev/eventra-sdk` 2.2.0 → 2.2.1 ([npm](https://www.npmjs.com/package/@eventra_dev/eventra-sdk/v/2.2.1)): both fix gaps found by this repo's tests in 1.6.0.
+- The tests that pinned those gaps (`run-2.2.0.mjs` A1b, `run-2.7.4.mjs` sections 4 and 6) are now ordinary checks; 5 new SDK checks and 13 new CLI checks.
+
+### Verified (each claim of the release notes was reproduced here, not taken on trust)
+- FINDINGS #16, SDK 2.2.1: a bare Next.js `cookies()` store is read; a Promise (no `await`) gives `undefined`, as documented; `withRequest(store, id)` sends both ids.
+- FINDINGS #17, CLI 2.7.5: `withRequest()` is found as a chain, in a variable, with a typed scope, with `?.` and on a tracker typed `any`; an object of your own with that method is not counted; it silences the `check` tip. `examples/identity/anonymous-merge` now syncs 2 events.
+- FINDINGS #18, CLI 2.7.5: calls that take their name from an array pattern are no longer silent nor listed as a wrapper: cause `pattern` under "Dynamic event names", `--strict` fails. The names behind such patterns are still not followed into the callers (still open, as upstream says).
+- CLI 497 / 497, SDK 182 / 182, browser 91 / 91, `verify:cli` and full `pnpm verify` ALL PASSED (0 failures, 15 requests at the mock server). All 22 GIFs re-recorded.
+- Not covered: the `cookies()` test uses a store of the same shape, not a live Next.js request scope; server-side items of the notes cannot be tested from this repo.
+
 ## [1.6.0] — 2026-12-02
 
 Pinned: **cli 2.7.4 · sdk 2.2.0 · vue 1.3.4 · svelte 1.3.3 · astro 1.3.3 · angular 1.3.6**

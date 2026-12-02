@@ -3,8 +3,8 @@
 //   1  2.7.3: a name written as a nested constant (E.A.name, E.A.B.name, imports, re-exports, as const, element access)
 //   2  2.7.3: what must stay "dynamic" (let, var, a call, a computed key, an object spread the scan cannot see, a cycle)
 //   3  2.7.4: a wrapper with a rest tuple parameter (...[event, props]: [string, object?]) is a wrapper
-//   4  2.7.4: where the detector still does not follow (documented gaps, pinned so a fix is noticed)
-//   6  SDK 2.2.0 calls: withRequest() and anonymousId options (the CLI was not changed for them)
+//   4  2.7.4/2.7.5: array patterns the scan does not follow are REPORTED (cause `pattern`), never silent
+//   6  SDK 2.2.0 calls: withRequest() (found since 2.7.5) and the anonymousId options
 //   5  sync reports every dynamic name instead of dropping it, and `check` agrees with `sync`
 import { spawn, spawnSync } from "node:child_process";
 import http from "node:http";
@@ -199,7 +199,7 @@ const dynamicLines = (all) => [...all.matchAll(/^~ (\S+?):(\d+) .*\[(\w+): /gm)]
 }
 
 // ---------------------------------------------------------------------------
-// 4. documented gaps: the detector does not follow these, and for the first two it does not even say so
+// 4. array patterns the scan does not follow: reported since 2.7.5 (FINDINGS #18, was silent and listed as a wrapper)
 // ---------------------------------------------------------------------------
 {
   const dir = project({
@@ -207,19 +207,37 @@ const dynamicLines = (all) => [...all.matchAll(/^~ (\S+?):(\d+) .*\[(\w+): /gm)]
       SDK +
       'function nestedRest(...[first, ...rest]: [string, ...string[]]) { t.track(first); t.track(rest[0]); }\n' +
       'function plainArray([event]: [string]) { t.track(event); }\n' +
+      'function nestedArr(...[[a]]: [[string]]) { t.track(a); }\n' +
+      'function inObj({ list: [x] }: { list: string[] }) { t.track(x); }\n' +
+      'function viaConst([event]: [string]) { const e = event; t.track(e); }\n' +
+      'function followed(...[event, props]: [string, object?]) { t.track(event); }\n' +
+      'function followedObj(...[{ event }]: [{ event: string }]) { t.track(event); }\n' +
       'function indexed(...args: [string]) { t.track(args[0]); }\n' +
       'nestedRest("gap_nested_first", "gap_nested_rest");\n' +
-      'plainArray(["gap_plain_array"]);\n' +
-      'indexed("gap_indexed");\n',
+      'plainArray(["gap_plain_array"]);\nnestedArr(["gap_nested_array"]);\ninObj({ list: ["gap_in_object"] });\nviaConst(["gap_via_const"]);\n' +
+      'followed("ok_followed");\nfollowedObj({ event: "ok_followed_obj" });\nindexed("gap_indexed");\n',
   });
   const r = run(["sync"], dir);
   const ev = events(dir);
-  assert("gap.nested-rest-in-the-tuple: the first name is found", ev.includes("gap_nested_first"), JSON.stringify(ev));
-  assert("gap.nested-rest-in-the-tuple: the names behind ...rest are NOT found", !ev.includes("gap_nested_rest"), JSON.stringify(ev));
-  assert("gap.non-rest-array-parameter ([event]) is NOT followed", !ev.includes("gap_plain_array"), JSON.stringify(ev));
-  assert("gap.args[0] on a rest array is reported as dynamic, not found", !ev.includes("gap_indexed") && /indexed\(\.\.\.\) \[expression/.test(r.all), r.all);
-  const silent = !/plainArray\(\.\.\.\)/.test(r.all) && !/gap_nested_rest/.test(r.all);
-  assert("gap.the-two-silent-misses-are-silent (no dynamic line for them): pinned so a fix is noticed", silent, r.all);
+  const dynPattern = [...r.all.matchAll(/^~ (\S+?):(\d+) .*\[pattern: /gm)].map((m) => Number(m[2]));
+  const firstLine = SDK.split("\n").length; // 1-based line of the first function below the header
+  assert("pattern.the-followed-first-name-of-a-rest-tuple-is-found", ev.includes("gap_nested_first"), JSON.stringify(ev));
+  for (const n of ["gap_nested_rest", "gap_plain_array", "gap_nested_array", "gap_in_object", "gap_via_const"]) assert(`pattern.names-behind-the-pattern-are-still-not-found.${n}`, !ev.includes(n), JSON.stringify(ev));
+  assert("pattern.followed-forms-stay-wrappers", ev.includes("ok_followed") && ev.includes("ok_followed_obj"), JSON.stringify(ev));
+  assert("pattern.five-track-calls-are-reported-with-cause-pattern", dynPattern.length === 5, `${dynPattern.length} | ${r.all}`);
+  assert("pattern.the-message-says-the-calls-are-not-read", /the calls of this function are not read/.test(r.all), r.all);
+  const wrapperBlock = r.all.split("Inside a wrapper")[1] ?? "";
+  const patternLines = new Set(dynPattern);
+  const wrapperLines = [...wrapperBlock.matchAll(/^~ \S+?:(\d+) /gm)].map((m) => Number(m[1]));
+  // line of the nestedRest function holds one followed call and one pattern call, so it may appear in both blocks;
+  // every OTHER pattern line must not be presented as a wrapper
+  const falseWrapper = [...patternLines].filter((l) => wrapperLines.includes(l) && l !== firstLine);
+  assert("pattern.pattern-calls-are-not-presented-as-wrappers (the untrue message of 2.7.4)", falseWrapper.length === 0, JSON.stringify({ patternLines: [...patternLines], wrapperLines }));
+  assert("pattern.args[0]-on-a-rest-array-stays-dynamic-not-pattern", !ev.includes("gap_indexed") && /indexed\(\.\.\.\)|t\.track\(\.\.\.\) \[expression/.test(r.all), r.all);
+  const strict = run(["sync", "--strict"], dir);
+  assert("pattern.sync-strict-fails-on-them", strict.code !== 0, `${strict.code} ${strict.all}`);
+  const chk = run(["check"], dir);
+  assert("pattern.check-says-the-scan-is-not-clean", /not clean: \d+ dynamic event names/.test(chk.all), chk.all);
   // Analytics.track(category, action): two arguments make one name (seen in Outline) is not supported
   const two = project({ "src/two.ts": SDK + 'function track(category: string, action: string) { t.track(category + ":" + action); }\ntrack("billing", "paid");\n' });
   const rt = run(["sync"], two);
@@ -227,7 +245,7 @@ const dynamicLines = (all) => [...all.matchAll(/^~ (\S+?):(\d+) .*\[(\w+): /gm)]
 }
 
 // ---------------------------------------------------------------------------
-// 6. SDK 2.2.0 calls (the CLI release notes do not mention them)
+// 6. SDK 2.2.0 calls: withRequest() is found since 2.7.5 (FINDINGS #17, was silent)
 // ---------------------------------------------------------------------------
 {
   const dir = project({
@@ -235,27 +253,30 @@ const dynamicLines = (all) => [...all.matchAll(/^~ (\S+?):(\d+) .*\[(\w+): /gm)]
       SDK +
       'import type { EventraScope } from "@eventra_dev/eventra-sdk";\ndeclare const req: any;\n' +
       't.withRequest(req, "u").track("wr_chain");\n' +
+      't.withRequest(req).track("wr_no_user");\n' +
       'const s = t.withRequest(req);\ns.track("wr_var");\n' +
       'const typed: EventraScope = t.withRequest(req, 1);\ntyped.track("wr_typed");\n' +
       't.withRequest(req)?.track("wr_optional");\n' +
+      'let anyT: any = new Eventra({ apiKey: "y" });\nanyT.withRequest(req).track("wr_any_tracker");\n' +
       't.track("anon_option_on_track", { anonymousId: "abcdefgh12" });\n' +
-      't.withUser("u", { anonymousId: "abcdefgh12" }).track("wu_with_anonymous_id");\n',
+      't.withUser("u", { anonymousId: "abcdefgh12" }).track("wu_with_anonymous_id");\n' +
+      'class Other { withRequest(_r: unknown) { return { track(_n: string) {} }; } }\nnew Other().withRequest(req).track("other_withRequest_not_sdk");\n' +
+      'export function dyn(n: string) { t.withRequest(req, "u").track(n); }\n',
   });
   const r = run(["sync"], dir);
   const ev = events(dir);
-  assert("sdk220.track-with-anonymousId-option-is-found", ev.includes("anon_option_on_track"), JSON.stringify(ev));
-  assert("sdk220.withUser(id, { anonymousId }) is found", ev.includes("wu_with_anonymous_id"), JSON.stringify(ev));
-  assert("sdk220.withRequest-with-a-typed-EventraScope-is-found", ev.includes("wr_typed"), JSON.stringify(ev));
-  // KNOWN GAP (FINDINGS #17): withUser() chains are followed since 2.7.0, withRequest() chains are not, and nothing says so
-  assert("sdk220.GAP withRequest(req).track() chain is NOT found", !ev.includes("wr_chain"), JSON.stringify(ev));
-  assert("sdk220.GAP withRequest() kept in a variable is NOT found", !ev.includes("wr_var"), JSON.stringify(ev));
-  assert("sdk220.GAP withRequest(req)?.track() is NOT found", !ev.includes("wr_optional"), JSON.stringify(ev));
-  assert("sdk220.GAP the three misses are silent: no dynamic line, scan reported clean", dynamicLines(r.all).length === 0 && !/not clean/.test(r.all), r.all);
-  const only = project({ "src/b.ts": SDK + 'declare const req: any;\nt.withRequest(req, "u").track("only_wr");\nt.track("plain");\n' });
-  const c = run(["sync"], only);
+  for (const n of ["wr_chain", "wr_no_user", "wr_var", "wr_typed", "wr_optional", "wr_any_tracker", "anon_option_on_track", "wu_with_anonymous_id"]) assert(`sdk220.found.${n}`, ev.includes(n), `${JSON.stringify(ev)} | ${r.all}`);
+  assert("sdk220.another-object-with-a-withRequest-method-is-not-counted", !ev.includes("other_withRequest_not_sdk"), JSON.stringify(ev));
+  assert("sdk220.withRequest-inside-a-function-is-a-wrapper-like-withUser", /t\.withRequest\(req, "u"\)\.track\(\.\.\.\)/.test(r.all) && /Inside a wrapper/.test(r.all), r.all);
+  const only = project({ "src/b.ts": SDK + 'declare const req: any;\nt.withRequest(req, "u").track("only_wr");\n' });
+  run(["sync"], only);
   const chk = run(["check"], only);
-  info("sdk220.tip-with-only-withRequest", TIP.test(chk.all) ? "the check tip IS shown (withRequest is not counted as passing a user)" : "the check tip is not shown");
-  assert("sdk220.workaround: write the scope type and the event is found", (() => { const d = project({ "src/c.ts": SDK + 'import type { EventraScope } from "@eventra_dev/eventra-sdk";\ndeclare const req: any;\nconst scope: EventraScope = t.withRequest(req, "u");\nscope.track("wr_workaround");\n' }); run(["sync"], d); return events(d).includes("wr_workaround"); })(), "");
+  assert("sdk220.check-tip-is-silenced-by-withRequest (like withUser)", !TIP.test(chk.all), chk.all);
+  const none = project({ "src/c.ts": SDK + 't.track("plain");\n' });
+  run(["sync"], none);
+  assert("sdk220.check-tip-still-shown-with-no-identity-call-at-all", TIP.test(run(["check"], none).all), "");
+  const c = run(["check"], dir);
+  assert("sdk220.check-agrees-with-sync", c.code === 0, `${c.code} ${c.all}`);
 }
 
 for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });

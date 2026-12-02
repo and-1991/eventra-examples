@@ -6,8 +6,8 @@ Last full local run (CLI, SDK, browser, `verify:cli`): **2026-12-02**, all green
 
 | Package | Version |
 |---|---|
-| `@eventra_dev/eventra-cli` | 2.7.4 |
-| `@eventra_dev/eventra-sdk` | 2.2.0 |
+| `@eventra_dev/eventra-cli` | 2.7.5 |
+| `@eventra_dev/eventra-sdk` | 2.2.1 |
 | `@eventra_dev/cli-plugin-vue` | 1.3.4 |
 | `@eventra_dev/cli-plugin-svelte` | 1.3.3 |
 | `@eventra_dev/cli-plugin-astro` | 1.3.3 |
@@ -17,13 +17,13 @@ Last full local run (CLI, SDK, browser, `verify:cli`): **2026-12-02**, all green
 
 | Suite | Command | Result |
 |---|---|---|
-| CLI feature tests (core detection, casts, cross-file, hooks, watch, check, send) | `pnpm test:cli` | **484 / 484** (110 + 172 + 36 + 47 + 71 + 48) |
-| SDK feature tests (batching, retry, circuit breaker, idempotency, lifecycle, runtimes, 2.0.12, 2.0.13, 2.1.0 and 2.2.0 notes, Node 18, TypeScript `node16`, signals, PID 1, users, anonymous ids) | `pnpm test:sdk` | **178 / 178** (28 + 27 + 12 + 42 + 69; also 27 / 27 on Node 18.18, which takes about 4.5 minutes) |
+| CLI feature tests (core detection, casts, cross-file, hooks, watch, check, send) | `pnpm test:cli` | **497 / 497** (110 + 172 + 36 + 47 + 71 + 61) |
+| SDK feature tests (batching, retry, circuit breaker, idempotency, lifecycle, runtimes, 2.0.12, 2.0.13, 2.1.0 and 2.2.0 notes, Node 18, TypeScript `node16`, signals, PID 1, users, anonymous ids) | `pnpm test:sdk` | **182 / 182** (28 + 27 + 12 + 42 + 73; also 27 / 27 on Node 18.18, which takes about 4.5 minutes) |
 | SDK browser tests (Chromium: persistence, multi-tab, keepalive, visibilitychange) — *manual* | `pnpm --filter sdk-feature-tests test:browser` | **91 / 91** (6 + 13 + 7 + 30 + 35: page close, damaged `localStorage`, `null` user id, tab closed during a send, storage cap, `identify()` across reloads and tabs, queue per API key, legacy queue, Vite dev hint, anonymous id: cookie, storage, tabs, `reset()`, modes, damaged values, old API fallback) |
 | Example matrix: `eventra sync` + `check` + expected-events | `pnpm verify:cli` | **23 / 23** |
 | Example matrix: SDK smoke — real `POST` reaches mock server — *manual* | `pnpm verify` | **15 / 15** |
 
-CLI test groups: core detection, send, casts, check exit codes, watch, cross-file, lazy hooks, hooks via useCallback/useMemo, maxFileSize, strict on oversized files, and one section per claim of the 2.6.5 / 1.3.1 2.6.8 / 1.3.3 and 2.7.x / 1.3.5 release notes (`run-2.6.5-core.mjs`, `run-2.6.5-plugins.mjs`, `run-2.6.8.mjs`, `run-2.7.0.mjs`, `run-2.7.4.mjs`). Known gaps are pinned in tests that fail when upstream fixes them: [FINDINGS #16 to #18](./FINDINGS.md), [CLI-LIMITATIONS section 10](./CLI-LIMITATIONS.md).
+CLI test groups: core detection, send, casts, check exit codes, watch, cross-file, lazy hooks, hooks via useCallback/useMemo, maxFileSize, strict on oversized files, and one section per claim of the 2.6.5 / 1.3.1 2.6.8 / 1.3.3 and 2.7.x / 1.3.5 release notes (`run-2.6.5-core.mjs`, `run-2.6.5-plugins.mjs`, `run-2.6.8.mjs`, `run-2.7.0.mjs`, `run-2.7.4.mjs`). Gaps found here are pinned in tests that fail when upstream fixes them; #16 and #17 were fixed in 2.2.1 / 2.7.5, #18 in part: [FINDINGS #16 to #18](./FINDINGS.md), [CLI-LIMITATIONS sections 10 and 11](./CLI-LIMITATIONS.md). The CLI suites must run without `EVENTRA_API_KEY` in the environment (the `send` key tests check its absence).
 
 ## Example matrix (`pnpm verify`)
 

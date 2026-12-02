@@ -75,11 +75,21 @@ await step("A", async () => {
     record(`A1 reads the id from ${label}`, got === AID && !err, `got=${got} ${err}`);
   }
 
-  // KNOWN GAP (FINDINGS #16): the JSDoc says "a Next.js cookies() store", but the bare store from `await cookies()` is
-  // only asked for the "cookie" header, so it gives undefined. The store works wrapped as { cookies: store }.
+  // FINDINGS #16, fixed in 2.2.1: a bare Next.js cookies() store (get(name) returns { name, value }) is read.
+  // In Next.js 15 and later cookies() returns a Promise: it has to be awaited, a Promise gives undefined.
   const bare = { get: (n) => (n === "eventra_aid" ? { name: n, value: AID } : undefined) };
-  record("A1b GAP: a bare Next.js cookies() store (as the JSDoc says) is not read", anonymousIdFromRequest(bare) === undefined && anonymousIdFromRequest({ cookies: bare }) === AID,
-    `bare=${anonymousIdFromRequest(bare)} wrapped=${anonymousIdFromRequest({ cookies: bare })} (if bare starts working, move this to a normal check)`);
+  record("A1b a bare Next.js cookies() store is read (2.2.1)", anonymousIdFromRequest(bare) === AID && anonymousIdFromRequest({ cookies: bare }) === AID, `bare=${anonymousIdFromRequest(bare)} wrapped=${anonymousIdFromRequest({ cookies: bare })}`);
+  record("A1c a store whose get() returns the plain text", anonymousIdFromRequest({ get: (n) => (n === "eventra_aid" ? AID : undefined) }) === AID, "");
+  record("A1d a Promise of the store (Next.js 15+ without await) gives undefined, as documented", anonymousIdFromRequest(Promise.resolve(bare)) === undefined, String(anonymousIdFromRequest(Promise.resolve(bare))));
+  record("A1e a store with an invalid value, or one that throws, gives undefined", anonymousIdFromRequest({ get: () => ({ value: "x" }) }) === undefined && anonymousIdFromRequest({ get() { throw new Error("b"); } }) === undefined, "");
+  const storeCall = await withMock(null, async (mock, endpoint) => {
+    const t = mk(endpoint);
+    t.withRequest(bare, "user-9").track("a1f.bare_store");
+    await t.flush();
+    t.destroy();
+    return byName(mock)["a1f.bare_store"];
+  });
+  record("A1f withRequest(await cookies(), id) sends the user and the visitor", storeCall?.u === "user-9" && storeCall?.a === AID, JSON.stringify(storeCall));
 
   const none = {
     "no cookie header": { headers: {} },

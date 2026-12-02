@@ -129,15 +129,15 @@ What holds:
 
 What stays dynamic on purpose (reported, never guessed): `let` / `var` objects, a value from a call, a computed key, an object spread the scan cannot see, a cycle, a chain longer than 8 steps. The flat-object branch still resolves a `let` object (the new branch requires `const`; upstream left them different).
 
-What is not covered (each pinned by a test, so a fix is noticed):
+What was not covered on 2.7.4 / 2.2.0 and changed the same day (2.7.5 / 2.2.1, section 11), and what still is not covered:
 
-| Not covered | Behaviour | Where |
+| Not covered | Behaviour now | Where |
 |---|---|---|
-| `tracker.withRequest(req, id).track("x")` | not found, silent ([FINDINGS #17](./FINDINGS.md)) | `run-2.7.4.mjs` section 6 |
-| Rest tuple with its own `...rest`, plain array parameter `([event])` | not found, silent ([FINDINGS #18](./FINDINGS.md)) | section 4 |
+| `tracker.withRequest(req, id).track("x")` | **found since 2.7.5** ([FINDINGS #17](./FINDINGS.md)) | `run-2.7.4.mjs` section 6 |
+| `anonymousIdFromRequest(await cookies())` with a bare Next.js store | **read since 2.2.1** ([FINDINGS #16](./FINDINGS.md)); a Promise still gives `undefined` | `run-2.2.0.mjs` A1b to A1f |
+| Rest tuple with its own `...rest`, plain array parameter `([event])` | names behind them are **still not followed**, but **reported** since 2.7.5 with cause `pattern` ([FINDINGS #18](./FINDINGS.md)) | section 4 |
 | `args[0]` on a rest array, `track(category, action)` building one name from two arguments | reported as dynamic | section 4 |
 | A constant inside a `namespace` | not followed (reported as dynamic) | section 1 |
-| `anonymousIdFromRequest(await cookies())` with a bare Next.js store | `undefined` ([FINDINGS #16](./FINDINGS.md)) | `run-2.2.0.mjs` A1b |
 | Safari's 7-day cap on storage written by script | not testable in Chromium (listed upstream) | - |
 | Dashboard switch, owner-only routes, retention of links, audit log, event deletion | server side, no access from here | - |
 
@@ -157,6 +157,15 @@ Shallow clones of public repositories (commits in the second column), scanned wi
 Nothing that resolved on 2.7.2 stopped resolving on 2.7.4. The counts differ from the ones in the upstream notes for papermark (61 here, 66 there) because the config differs (`init -y` against the notes' own config); the 2.7.2 to 2.7.4 comparison is made with the same config on both sides.
 
 Reading the SDK 2.2.0 behaviour that the notes leave open: the anonymous id is shared by all API keys on one site (the cookie is per site); if only localStorage was cleared, the id is restored from the cookie; an invalid hand-given id is sent as no id (the SDK's own id is not substituted).
+
+## 11. CLI 2.7.5 and SDK 2.2.1 (2026-12-02): the three silent gaps found here were fixed the same day
+
+Upstream's notes were checked, not taken on trust: the versions on npm, then each claim on this repo's own fixtures (the tests that pinned the gaps failed first, as designed, and were turned into ordinary checks).
+
+- SDK 2.2.1: `anonymousIdFromRequest` reads a bare Next.js `cookies()` store (`get(name)` returning `{ name, value }` or text). A Promise (Next.js 15 and later without `await`) gives `undefined`; the README and JSDoc say to `await`. Invalid values and a throwing store give `undefined`.
+- CLI 2.7.5, `withRequest()`: found as a chain, without a user id, in a variable, with a typed `EventraScope`, with `?.` and on a tracker typed `any`; not found on an object of your own; a wrapper inside a function; it silences the `check` tip.
+- CLI 2.7.5, array patterns: five shapes (`...[first, ...rest]`, `([event])`, `...[[a]]`, `{ list: [x] }`, an alias through a local `const`) are listed under "Dynamic event names" with cause `pattern` and make `sync --strict` fail; the followed forms stay wrappers.
+- Still true, as upstream says: the names behind those patterns are not followed into the callers; the `check` tip wording still says only "identify() or withUser()"; the Next.js `cookies()` test uses a store of the same shape, not a live request scope.
 
 ## 6. Not tested here
 

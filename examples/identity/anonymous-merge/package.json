@@ -5,10 +5,10 @@
     "dev": "node server.js"
   },
   "dependencies": {
-    "@eventra_dev/eventra-sdk": "^2.2.0",
+    "@eventra_dev/eventra-sdk": "^2.2.1",
     "express": "^4.19.2"
   },
   "devDependencies": {
-    "@eventra_dev/eventra-cli": "^2.7.4"
+    "@eventra_dev/eventra-cli": "^2.7.5"
   }
 }
