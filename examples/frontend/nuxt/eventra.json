@@ -1,22 +1,59 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "nuxt_any_tracker",
+    "nuxt_args_index",
+    "nuxt_array_param",
+    "nuxt_attribute_bound",
+    "nuxt_attribute_click",
+    "nuxt_auto_component",
     "nuxt_auto_import_click",
+    "nuxt_cast_tracker",
     "nuxt_click",
     "nuxt_dynamic_feature",
-    "nuxt_page_view"
+    "nuxt_hook_member",
+    "nuxt_import_star",
+    "nuxt_kebab_component",
+    "nuxt_lazy_component",
+    "nuxt_namespace_const",
+    "nuxt_page_view",
+    "nuxt_passed_tracker",
+    "nuxt_props_any_name",
+    "nuxt_typed_event"
   ],
   "functionWrappers": [
+    {
+      "name": "AutoButton"
+    },
+    {
+      "name": "SectionView"
+    },
     {
       "name": "TrackedButton"
     },
     {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
+    {
       "name": "trackFeature"
+    },
+    {
+      "name": "useCapture"
     }
   ],
   "plugins": [
     "@eventra_dev/cli-plugin-vue"
+  ],
+  "sinks": [
+    {
+      "attribute": "data-analytics"
+    }
   ],
   "sync": {
     "include": [

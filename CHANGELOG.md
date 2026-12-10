@@ -10,6 +10,45 @@ Switch between versions: `pnpm use-version v1.2.0` (see [docs/VERSIONS.md](./doc
 
 _Nothing yet._
 
+## [1.7.0] — 2026-12-10
+
+Pinned: **cli 2.7.12 · sdk 2.3.0 · vue 1.3.8 · svelte 1.3.6 · astro 1.3.6 · angular 1.3.9**
+
+This release was prepared on 2.7.11 / 2.2.5 and, before it was committed, moved to the versions published later the same day. The 2.7.12 / 2.3.0 part comes first; the 2.7.11 part below it still holds.
+
+### Changed (cli 2.7.12, sdk 2.3.0, plugins)
+- `@eventra_dev/eventra-cli` 2.7.11 → 2.7.12, `@eventra_dev/eventra-sdk` 2.2.5 → 2.3.0, `cli-plugin-vue` 1.3.7 → 1.3.8, `cli-plugin-svelte` and `cli-plugin-astro` 1.3.5 → 1.3.6, `cli-plugin-angular` 1.3.8 → 1.3.9. Only the CLI had a release note; the SDK and the plugins were read from their tarballs, READMEs and types.
+- Every example: a wrapper reading the name from an array pattern and from `args[0]`, a `namespace` constant and an `import * as` constant, a tracker handed on through a variable typed `any`, a typed tracker (`tracker as Eventra<PatternEvent>`), `enabled`, `defaultProperties` and `setDefaultProperties()`, and `{ delivered, pending }` from `flush()` where the example flushes. Frontend examples read a `data-analytics` attribute through a `sinks` attribute rule; Nuxt uses components with no `import` (`PatternsAutoButton`, `Lazy...`, kebab-case); Angular sends from an interpolated `attr.event="{{ x }}"`, and `angular_input_any_name` is back in `verify-all.sh` (FINDINGS #22 fixed in plugin 1.3.9). Next.js keeps its browser tracker on `globalThis`.
+- Old pinned gaps that 2.7.12 closed are now ordinary checks: a cast or `!` wrapper reference at its call (`run.mjs`), array patterns (`run-2.7.4.mjs` section 4).
+- Fixed in the examples: properties sent as options and so dropped (`hono_request`/`hono_response`, `fastify_response`, the NestJS tracker service, `makeSender` in express/node/fastify, `trackFeature` in vue/nuxt/svelte/astro); `.catch()` on the `void` of `track()` in hono; `@types/node` added to hono, node and fastify, and TypeScript 5.9 in hono (hono 4.12 types need 5.7), so `tsc --noEmit` passes in all three.
+
+### Added (cli 2.7.12, sdk 2.3.0)
+- Example `examples/analytics/openpanel` (`pnpm dev:openpanel`): `@openpanel/web`, the `openpanel` preset, `op.track`, `window.op("track")`, `data-track` and a spread written in place; `init --yes` offers the preset from the package and from the `op1.js` tag.
+- `tools/cli-feature-tests/run-2.7.12.mjs` (104 checks) and `tools/sdk-feature-tests/run-2.3.0.mjs` (26 checks).
+- Findings 23 to 26 in [docs/FINDINGS.md](./docs/FINDINGS.md), section 13 of [docs/CLI-LIMITATIONS.md](./docs/CLI-LIMITATIONS.md); findings 19 to 22 closed.
+
+### Verified (cli 2.7.12, sdk 2.3.0)
+- CLI 670 / 670 (110 + 170 + 36 + 47 + 71 + 60 + 72 + 104), SDK 230 / 230 (28 + 27 + 12 + 42 + 73 + 22 + 26), browser 91 / 91, full `pnpm verify` ALL PASSED (25 CLI checks, 15 SDK smoke, 0 failures). All 24 GIFs re-recorded (new one for `analytics/openpanel`).
+- Each item of the 2.7.12 note holds. Found: a `const` object through a namespace or `import * as` is not read (#23); two Vue or Svelte components with no `import` and a same-named variable lose the second one's bound event silently (#24, also in the previous versions); a dotted `nameProperty` whose name comes from a parameter one level down is lost silently (#25); a shorthand `{ event }` in a rule call inside a wrapper is also listed as dynamic (#26, also in 2.7.11).
+
+### Changed (cli 2.7.11 part)
+- `@eventra_dev/eventra-cli` 2.7.5 → 2.7.11, `@eventra_dev/eventra-sdk` 2.2.1 → 2.2.5, `cli-plugin-vue` 1.3.4 → 1.3.7, `cli-plugin-svelte` and `cli-plugin-astro` 1.3.3 → 1.3.5, `cli-plugin-angular` 1.3.6 → 1.3.8. All were on npm when checked, although the release notes called several of them unpublished.
+- Every example shows the tracker forms the CLI reads since 2.7.10 / 2.7.11: a tracking function behind a type cast, one handed to another function that writes the name, and a member of a hook result with a declared type (3 to 5 new events per example, listed in each README and in `verify-all.sh`). Framework extras: a prop of any name (Vue, Nuxt, Svelte, Astro), Vue `<script setup lang="tsx">`, Astro `define:vars`, an Angular component with an aliased `Component` import, a React and Next.js callback prop; Next.js and Vercel send with `withRequest(await cookies())`.
+- `eventra.json` files no longer carry an empty `apiKey` (cli 2.7.8 drops it on `sync`).
+- `run-2.6.5-core.mjs`: the plugin-message checks follow cli 2.7.x, which loads only the four official plugin names and skips any other `@eventra_dev/cli-plugin-*` name with a warning.
+- Svelte example: `vitePreprocess` in `vite.config.ts` (types in `<script lang="ts">`). Vercel example: `track(name, { properties })` (the old call passed properties as options and failed `next build`).
+
+### Added (cli 2.7.11 part)
+- Example `examples/analytics/ga4-script-tag` (`pnpm dev:ga4-script`): gtag.js loaded by a `<script>` tag, no analytics package; `eventra init --yes` finds it and enables the `ga4` sink.
+- `tools/cli-feature-tests/run-2.7.11.mjs` (72 checks: casts, handed-on trackers, hook result members, `init` script tags, `eventra.json` without key and endpoint, escaped terminal output, Vue `src` limits) and `tools/sdk-feature-tests/run-2.2.5.mjs` (22 checks: shared signal and `beforeExit` listeners, flush of every instance on a signal, one warning per crowd, `cookies()` Promise warning, `maxRetries` limits).
+- Findings 19 to 22 in [docs/FINDINGS.md](./docs/FINDINGS.md) and section 12 of [docs/CLI-LIMITATIONS.md](./docs/CLI-LIMITATIONS.md).
+
+### Verified (cli 2.7.11 part; each claim of the release notes was reproduced here, not taken on trust)
+- CLI 567 / 567, SDK 204 / 204, browser 91 / 91, full `pnpm verify` ALL PASSED (24 CLI checks, 15 SDK smoke, 0 failures). All 23 GIFs re-recorded (new one for `analytics/ga4-script-tag`).
+- Real repositories with the published CLIs side by side: saleor-dashboard 43 → 46, outline 0 → 2 (with `init --yes`), langfuse 349 → 404, formbricks 61 → 65, nothing lost. All as the notes say.
+- Found: CLI README contradicts itself on gtag.js by script tag (#19), "handed on up to four times" means five functions (#20), the config sample still shows empty `apiKey`/`endpoint` (#21), and `cli-plugin-angular` 1.3.8 loses every component input of a template that has an interpolated `attr.event="{{ x }}"`, with no message (#22, open).
+- Not covered: Svelte `$props()` (the example is Svelte 4), Nuxt components used without `import` (documented as unsupported upstream), the server-side items of the notes (dashboard, ingest-api, rollup, Node 24 images).
+
 ## [1.6.1] — 2026-12-02
 
 Pinned: **cli 2.7.5 · sdk 2.2.1 · vue 1.3.4 · svelte 1.3.3 · astro 1.3.3 · angular 1.3.6**

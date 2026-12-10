@@ -1,15 +1,34 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
     "add_to_cart",
+    "any_tracker_used",
+    "array_param_used",
     "begin_checkout",
+    "cast_event_used",
+    "hook_member_used",
+    "import_star_const_used",
+    "namespace_const_used",
+    "passed_event_used",
     "product_details_opened",
-    "purchase"
+    "purchase",
+    "rest_index_used"
   ],
   "functionWrappers": [
     {
+      "name": "send"
+    },
+    {
+      "name": "sendByIndex"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
       "name": "trackEvent"
+    },
+    {
+      "name": "useGaEvent"
     }
   ],
   "plugins": [],

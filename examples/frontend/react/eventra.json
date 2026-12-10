@@ -1,21 +1,48 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
     "check_mode",
     "new_event",
+    "react_any_tracker",
+    "react_args_index",
+    "react_array_param",
+    "react_attribute_click",
+    "react_callback_prop",
+    "react_cast_tracker",
     "react_click",
     "react_click_enum",
+    "react_hook_member",
+    "react_import_star",
     "react_jsx_attr_click",
     "react_jsx_dynamic_attr_click",
-    "react_page_view"
+    "react_namespace_const",
+    "react_page_view",
+    "react_passed_tracker",
+    "react_typed_event"
   ],
   "functionWrappers": [
     {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
+    {
       "name": "trackFeature"
+    },
+    {
+      "name": "useCapture"
     }
   ],
   "plugins": [],
+  "sinks": [
+    {
+      "attribute": "data-analytics"
+    }
+  ],
   "sync": {
     "include": [
       "**/*.{ts,tsx,js,jsx}"

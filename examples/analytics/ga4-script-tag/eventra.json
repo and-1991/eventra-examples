@@ -1,0 +1,44 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "ga4script_array_param_used",
+    "ga4script_contact_opened",
+    "ga4script_faq_opened",
+    "ga4script_newsletter_subscribed",
+    "ga4script_page_opened",
+    "ga4script_price_list_downloaded",
+    "ga4script_rest_index_used"
+  ],
+  "functionWrappers": [
+    {
+      "name": "sendByIndex"
+    },
+    {
+      "name": "sendFirst"
+    }
+  ],
+  "plugins": [],
+  "sinks": [
+    {
+      "preset": "ga4"
+    }
+  ],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      ".next",
+      ".git",
+      "coverage",
+      ".svelte-kit",
+      ".astro",
+      ".angular",
+      "**/*.{test,spec}.{ts,tsx,js,jsx}",
+      "**/__tests__/**",
+      "**/__mocks__/**"
+    ]
+  }
+}

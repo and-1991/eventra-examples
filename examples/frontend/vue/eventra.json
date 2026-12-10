@@ -1,35 +1,70 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "vue_any_tracker",
+    "vue_args_index",
+    "vue_array_param",
+    "vue_attribute_bound",
+    "vue_attribute_click",
+    "vue_cast_tracker",
     "vue_click",
     "vue_dynamic_resolved",
     "vue_dynamic_unresolved_runtime",
     "vue_external_script_click",
     "vue_external_template_click",
     "vue_for_click",
+    "vue_hook_member",
     "vue_if_click",
+    "vue_import_star",
     "vue_mixed_script_click",
     "vue_mixed_template_click",
     "vue_multi_a",
     "vue_multi_b",
+    "vue_namespace_const",
     "vue_page_view",
+    "vue_passed_tracker",
+    "vue_props_any_name",
+    "vue_props_tsx_sfc",
     "vue_secondary_click",
-    "vue_slot_click"
+    "vue_slot_click",
+    "vue_typed_event"
   ],
   "functionWrappers": [
     {
       "name": "DynamicEvents"
     },
     {
+      "name": "SectionView"
+    },
+    {
       "name": "TrackedButton"
     },
     {
+      "name": "TsxSection"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
+    {
       "name": "trackFeature"
+    },
+    {
+      "name": "useCapture"
     }
   ],
   "plugins": [
     "@eventra_dev/cli-plugin-vue"
+  ],
+  "sinks": [
+    {
+      "attribute": "data-analytics"
+    }
   ],
   "sync": {
     "include": [

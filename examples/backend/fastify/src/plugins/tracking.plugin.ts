@@ -10,7 +10,8 @@ export default fp(async (app) => {
 
   app.addHook("onResponse", async (_req, reply) => {
     trackFeature("fastify_response", {
-      statusCode: reply.statusCode
+      userId: "fastify_user",
+      properties: { statusCode: reply.statusCode }
     });
   });
 }, {

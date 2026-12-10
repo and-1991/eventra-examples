@@ -1,11 +1,33 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "vercel_any_tracker",
     "vercel_api_hit",
-    "vercel_request"
+    "vercel_args_index",
+    "vercel_array_param",
+    "vercel_cast_tracker",
+    "vercel_hook_member",
+    "vercel_import_star",
+    "vercel_namespace_const",
+    "vercel_passed_tracker",
+    "vercel_request",
+    "vercel_typed_event",
+    "vercel_with_request"
   ],
-  "functionWrappers": [],
+  "functionWrappers": [
+    {
+      "name": "makeTrack"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    }
+  ],
   "plugins": [],
   "sync": {
     "include": [

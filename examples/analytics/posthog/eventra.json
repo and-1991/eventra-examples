@@ -1,14 +1,37 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
     "$pageview",
+    "any_tracker_used",
+    "array_param_used",
+    "cast_capture_used",
     "checkout_api_called",
     "checkout_completed",
+    "hook_member_used",
+    "import_star_const_used",
+    "namespace_const_used",
+    "passed_capture_used",
     "plan_selected",
-    "pricing_viewed"
+    "pricing_viewed",
+    "rest_index_used"
   ],
-  "functionWrappers": [],
+  "functionWrappers": [
+    {
+      "name": "capture"
+    },
+    {
+      "name": "sendByIndex"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
+    {
+      "name": "usePostHogCapture"
+    }
+  ],
   "plugins": [],
   "sinks": [
     {

@@ -1,15 +1,34 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "Any Tracker Used",
+    "Array Param Used",
+    "Cast Track Used",
     "Docs Opened",
+    "Hook Member Used",
+    "Import Star Const Used",
     "Invite Sent",
+    "Namespace Const Used",
+    "Passed Track Used",
     "Project Created",
+    "Rest Index Used",
     "Signed Up"
   ],
   "functionWrappers": [
     {
+      "name": "sendByIndex"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "track"
+    },
+    {
       "name": "trackEvent"
+    },
+    {
+      "name": "useSegmentTrack"
     }
   ],
   "plugins": [],

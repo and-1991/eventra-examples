@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Eventra + GA4 (gtag.js script tag)</title>
+    <!-- Google tag (gtag.js), loaded by a script tag: no analytics package in package.json -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+    </script>
+</head>
+<body>
+<main>
+    <h1>Eventra + GA4 (gtag.js script tag)</h1>
+    <button id="newsletter">Subscribe to the newsletter</button>
+    <button id="download">Download the price list</button>
+    <button id="forms">CLI 2.7.12 forms</button>
+</main>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

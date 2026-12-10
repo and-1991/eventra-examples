@@ -152,7 +152,7 @@ Shallow clones of public repositories (commits in the second column), scanned wi
 | papermark | ed19717 | posthog, ga4 | 61 | 61 | identical lists, 1 dynamic name |
 | logto | 9a8622f | posthog | 6 | 6 | identical lists |
 | dub | 6b463b4 | none detected | 0, 2 dynamic | 0, 2 dynamic | identical; no events found, not investigated why |
-| outline | 307b385 | none detected | 0 | 0 | `Analytics.track(category, action)` builds one name from two arguments: not supported ([FINDINGS #18](./FINDINGS.md) lists the shape) |
+| outline | 307b385 | none detected | 0 | 0 | read wrong here at the time: `Analytics.track(event, action)` calls `window.gtag("event", event, ...)`, so the name is the first argument and the `ga4` preset reads it; the real gap was `init`, which did not see gtag.js loaded by a `<script>` tag. Fixed in 2.7.11, see section 12 |
 
 Nothing that resolved on 2.7.2 stopped resolving on 2.7.4. The counts differ from the ones in the upstream notes for papermark (61 here, 66 there) because the config differs (`init -y` against the notes' own config); the 2.7.2 to 2.7.4 comparison is made with the same config on both sides.
 
@@ -166,6 +166,67 @@ Upstream's notes were checked, not taken on trust: the versions on npm, then eac
 - CLI 2.7.5, `withRequest()`: found as a chain, without a user id, in a variable, with a typed `EventraScope`, with `?.` and on a tracker typed `any`; not found on an object of your own; a wrapper inside a function; it silences the `check` tip.
 - CLI 2.7.5, array patterns: five shapes (`...[first, ...rest]`, `([event])`, `...[[a]]`, `{ list: [x] }`, an alias through a local `const`) are listed under "Dynamic event names" with cause `pattern` and make `sync --strict` fail; the followed forms stay wrappers.
 - Still true, as upstream says: the names behind those patterns are not followed into the callers; the `check` tip wording still says only "identify() or withUser()"; the Next.js `cookies()` test uses a store of the same shape, not a live request scope.
+
+## 12. CLI 2.7.8 to 2.7.11, SDK 2.2.2 to 2.2.5, plugins vue 1.3.7, svelte and astro 1.3.5, angular 1.3.8 (2026-12-10)
+
+All versions were on npm when checked (the notes called several of them unpublished). Tests: `tools/cli-feature-tests/run-2.7.11.mjs` (72), `tools/sdk-feature-tests/run-2.2.5.mjs` (22); every example now shows the new forms (see the root README).
+
+What holds:
+
+- Casts (2.7.10): `as`, `<T>`, `!`, `satisfies`, parentheses and a double cast on a hook result; a wrapper written as `((name) => ...) as Fn` (also a class field and an object member) is registered under its name; a cast of a number is not an event.
+- Tracking functions handed on (2.7.10): a plain argument, `{ capture }`, `{ capture: send }`, `options.capture(...)`, a callback called with the tracker, a second function, a parameter typed `any`, a name passed along; an unknown name is reported once at the call in the caller's file, not inside the helper; a cycle ends; a function that is not a tracker gives nothing.
+- Hook result members (2.7.11): `analytics.trackEvent("x")` with `useAnalytics(): Analytics`, inline, destructured, through one and two hooks that return another hook's result, behind a cast; a member that sends nothing is not an event.
+- `init` and gtag.js by script tag (2.7.11): found in `index.html` and in a component that sets the URL from code, the file is named; not in tests, `dist`, `node_modules`, or a file over 500,000 bytes (exactly 500,000 is read); no second `ga4` when package.json already has one. `examples/analytics/ga4-script-tag` shows it.
+- `eventra.json` without `apiKey` / `endpoint` (2.7.8): `init --yes` writes neither, `sync` drops empty ones from an old file, a real inline key is kept and warned about, a set endpoint is kept.
+- Terminal output (2.7.9): a name in `eventra.json` with a bidi override or an escape sequence is printed escaped by `check`; so is a `sync.include` pattern in "No file matched"; `init` asks for the key with a masked prompt.
+- Plugins: only `@eventra_dev/cli-plugin-angular`, `-astro`, `-svelte` and `-vue` are loaded now (a fixed list); any other `@eventra_dev/cli-plugin-*` name is skipped with a warning and the scan goes on (the old suite expected an install hint for such a name and was updated). vue 1.3.5 (not in the notes): `<script src>` / `<template src>` is read only inside the project or the component's folder, as a regular file up to 5 MB; an absolute path outside, a link to a file outside, `/dev/zero` and `/etc/passwd` are reported as "not found" and the rest of the file is still read.
+- SDK 2.2.3: 12 live instances add one `SIGINT`, one `SIGTERM` and one `beforeExit` listener in total and none stay after the last `destroy()`; no `MaxListenersExceededWarning`; on `SIGTERM` both instances of a process flush (with a slow server) before the signal is re-raised; `exitOnSignal: false` on one of them keeps the process alive; `beforeExit` sends both; "multiple SDK instances detected" is printed once per crowd. A Promise given to `anonymousIdFromRequest()` (Next.js 15 `cookies()` not awaited) gives `undefined` and warns once per process. README 2.2.4: `maxRetries` 25 falls back to 3 with a warning, 20 is kept, 0 makes one attempt.
+- Real repositories, published CLIs side by side (`init --yes`, then `sync`): saleor-dashboard 70ce24d 43 to 46 (2.7.10 to 2.7.11, the three `analytics.trackEvent` names), outline 5666e92 0 to 2 (`perform_action`, `webmcp`), langfuse ae42604 349 to 404 (2.7.9 to 2.7.10, nothing lost), formbricks 0e0c311 (head on 2026-12-09) 61 to 65. All as the notes say. The one new langfuse dynamic name is printed at the caller (`AnnotationForm.tsx:158`), the notes name the template's own line (`annotationAnalytics.ts:231`).
+
+What is not covered or is wrong:
+
+| Item | Status | Where |
+|---|---|---|
+| README: "a gtag.js snippet with no package is not seen" next to the new script-tag text | contradicts 2.7.11 ([FINDINGS #19](./FINDINGS.md)) | section 4 of `run-2.7.11.mjs` |
+| "handed on up to four times" | the first hand-over is not counted: 5 functions are followed, a 6th is dropped without a note ([FINDINGS #20](./FINDINGS.md)); fixed in 2.7.12, see section 13 | section 2 |
+| README config sample with empty `apiKey` / `endpoint` | outdated since 2.7.8 ([FINDINGS #21](./FINDINGS.md)) | section 5 |
+| Angular: `attr.event="{{ x }}"` in a template | every component input of that template is lost, no message; the dynamic line loses a brace ([FINDINGS #22](./FINDINGS.md)) | `examples/frontend/angular` README |
+| Nuxt components used without `import` | a prop of any name inside is not followed (documented upstream as unsupported); the Nuxt example imports the component | `examples/frontend/nuxt` |
+| Segment, Amplitude, PostHog loaded by a script tag | not looked for by `init` (upstream follow-up) | - |
+| A tracker given to a function the CLI cannot resolve | not followed, nothing printed (upstream follow-up) | - |
+| Svelte `$props()` | not tried: the example is Svelte 4 (`export let` is used) | - |
+| The "not installed" message for an official plugin | not reproducible here: the four plugins are installed in this workspace and are resolved from the CLI's folder | `run-2.6.5-core.mjs` |
+| Dashboard, ingest-api, rollup, Node 24 images | server side, nothing to test from here | - |
+
+## 13. CLI 2.7.12, SDK 2.3.0, plugins vue 1.3.8, svelte and astro 1.3.6, angular 1.3.9 (2026-12-10, later the same day)
+
+The release note covered the CLI only; the SDK and the four plugins were published the same hour with no note, so their tarballs were compared with the previous versions and every change in their READMEs and types was tested. Tests: `tools/cli-feature-tests/run-2.7.12.mjs` (104 checks, 7 of them known gaps that fail when fixed upstream), `tools/sdk-feature-tests/run-2.3.0.mjs` (26). Every example shows the new forms (see the root README); new example `examples/analytics/openpanel`.
+
+What holds:
+
+- Array patterns (CLI): `function f([event])`, `{ list: [event] }`, `args[0]` and `args[1]` of `...args`, an alias through a `const` are read at each call; an array the scan cannot see is listed at that call. Only a `...rest` nested inside a rest tuple (`...[first, ...rest]`) stays a `pattern` line. Four old pinned gaps of `run-2.7.4.mjs` section 4 closed.
+- Namespaces (CLI): a string constant in a namespace, a nested namespace, an enum inside one, `import * as Events`; an unknown one gives its real cause (`env`, `call`, `template`).
+- Handed-on trackers (CLI): through a variable typed `any` and a cast callee; five functions deep; a sixth is listed at the outer call with the cause `depth`, which fails `--strict` (a non-empty `dynamicEvents` lets it pass, as documented). Four old pinned gaps of `run.mjs` (a cast or `!` wrapper reference at its call) closed.
+- `init` by script tag (CLI): gtag.js, Segment, Amplitude (`libs/` and `script/`), PostHog and OpenPanel snippets offer their preset and name the file; a self-hosted copy, an npm import alone and a snippet in a test file do not.
+- Not in the note (CLI): the `openpanel` preset (`useOpenPanel()` also renamed, an `@openpanel/*` client, `window.op("track", ...)` but not `init`/`identify`, `data-track` in JSX and in a spread written in place, `@openpanel/*` packages in `init`); `{ "attribute": "..." }` rules; a dotted `nameProperty` (`track.event`) with a literal, a constant and `{ track }` as a parameter; invalid rules skipped with a warning.
+- Not in the note (plugins): `data-track` with the preset and attribute rules, literal and bound, in Vue, Svelte, Astro and Angular templates; nothing without the preset or rule. vue 1.3.8: Nuxt components with no import (PascalCase from folders, a repeated prefix written once, `index.vue`, kebab-case, `Lazy`, `components/` and `app/components/`), none outside a Nuxt project or for an HTML tag. angular 1.3.9: `attr.event="{{ name }}"` and `"checkout-{{ step }}"` are read and the child inputs beside them are kept ([FINDINGS #22](./FINDINGS.md) fixed).
+- SDK 2.3.0 (no note): `enabled: false` sends, stores and prints nothing, adds no exit listener, needs no key, every method is safe and `flush()` gives `{ delivered: 0, pending: 0 }`; with `enabled` on, a missing key still throws; `defaultProperties` and `setDefaultProperties()` (copy kept, the event's own property wins, `{}` clears, invalid ones warn and keep the previous); `flush()` resolves `{ delivered, pending }` and does not reject when the API is down; a full queue drops new events into `onEventsDropped`; on edge the timer starts with the first event; on Lambda a send starts on `track()`; `Eventra<AppEvent>` rejects other names in `tsc`, and the CLI finds the calls of a typed tracker.
+- README items of [FINDINGS #19 to #21](./FINDINGS.md) are fixed.
+
+What is not covered or is wrong:
+
+| Item | Status | Where |
+|---|---|---|
+| A `const` object through a namespace or `import * as` (`Events.OBJ.k`, `Ev.OBJ.k`) | not read, listed as `variable`; the same object imported by name is read ([FINDINGS #23](./FINDINGS.md)) | `run-2.7.12.mjs` section 2 |
+| Two Vue or Svelte components with no `import` and a variable of the same name | the second one's bound `event` / `data-track` takes the first file's value; its own name is lost, no message ([FINDINGS #24](./FINDINGS.md)); already so in vue 1.3.7 | section 7, example READMEs |
+| Dotted `nameProperty` with the name from a parameter one level down (`{ track: { event: ev } }`) | the caller's name is lost, the function is not a wrapper, no message ([FINDINGS #25](./FINDINGS.md)) | section 6 |
+| Shorthand `{ event }` / `{ track }` in a `sinks` rule call inside a wrapper | the caller's name is found, but the line is also listed as a dynamic name, so `--strict` fails ([FINDINGS #26](./FINDINGS.md)); already so in 2.7.11 | section 6 |
+| Angular pipe in an interpolated `event` | reported as dynamic, printed as `event="(undefined as any)"`, not the expression written | section 9 |
+| `.html` files | not scanned, nothing printed: a `data-analytics` attribute in the vanilla example's `index.html` is not read (the attribute rule names JSX and plugin templates only) | `examples/frontend/vanilla` |
+| `dynamicEvents` | once not empty, `check --strict` ignores every dynamic name (documented), so the examples do not declare the attribute listener's names there | example READMEs |
+| Nuxt `components: [{ path, prefix }]` in `nuxt.config` | not read (documented) | section 8 |
+| SDK `shutdown()` | sets one 10 s budget timeout of its own (unref'd, cleared at once), also with `enabled: false`; harmless | `run-2.3.0.mjs` E3b |
+| OpenPanel delivery | the mock server has no OpenPanel route; the example shows what the CLI reads, not a live send | `examples/analytics/openpanel` |
 
 ## 6. Not tested here
 

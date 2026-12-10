@@ -1,24 +1,56 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "astro_any_tracker",
+    "astro_args_index",
+    "astro_array_param",
+    "astro_attribute_bound",
+    "astro_attribute_click",
     "astro_button_click",
+    "astro_cast_tracker",
     "astro_click",
     "astro_conditional_click",
+    "astro_define_vars",
     "astro_dynamic_resolved",
     "astro_frontmatter_view",
+    "astro_hook_member",
+    "astro_import_star",
     "astro_interp_z",
     "astro_map_item_click",
+    "astro_namespace_const",
     "astro_page_view",
-    "astro_shorthand_event"
+    "astro_passed_tracker",
+    "astro_props_any_name",
+    "astro_shorthand_event",
+    "astro_typed_event"
   ],
   "functionWrappers": [
+    {
+      "name": "TrackedButton"
+    },
+    {
+      "name": "makeCapture"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
     {
       "name": "trackFeature"
     }
   ],
   "plugins": [
     "@eventra_dev/cli-plugin-astro"
+  ],
+  "sinks": [
+    {
+      "attribute": "data-analytics"
+    }
   ],
   "sync": {
     "include": [

@@ -1,10 +1,26 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { trackSvelteClick, trackSveltePageView } from "./lib/events";
-  import { trackFeature } from "./lib/tracker";
+  import { trackFeature, tracker } from "./lib/tracker";
+  import { makeCapture, reportMetric, useAnalytics, runNewPatterns, type Capture } from "./lib/patterns";
+  import TrackedName from "./lib/TrackedName.svelte";
+  import AttributeButtons from "./lib/AttributeButtons.svelte";
+
+  // cli 2.7.10: a tracking function behind a type cast
+  const capture = makeCapture() as Capture;
+  // cli 2.7.11: a member of a call result with a declared result type
+  const analytics = useAnalytics();
 
   onMount(() => {
     trackSveltePageView();
+    capture("svelte_cast_tracker");
+    // cli 2.7.10: the tracker handed to a function that writes the name
+    reportMetric(capture, 3);
+    analytics.trackEvent("svelte_hook_member");
+    // SDK 2.3.0: replaces the default properties (pass the whole object).
+    tracker.setDefaultProperties({ example: "svelte", mounted: true });
+    // cli 2.7.12 forms and SDK 2.3.0 typed names
+    runNewPatterns(capture);
   });
 
   function handleClick() {
@@ -38,6 +54,8 @@
   <button on:click={() => trackFeature("svelte_inline_markup_click")}>
     Inline markup click
   </button>
+  <TrackedName trackName="svelte_props_any_name" />
+  <AttributeButtons />
 
   <!-- literal template attribute -->
   <button event="svelte_button_click">Attr click</button>

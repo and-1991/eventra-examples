@@ -192,19 +192,15 @@ function testCastAssertion() {
     assert(`cast.survives.${e}`, events.has(e), "expected this cast/non-null shape to still be detected");
   }
 
-  // Does NOT survive: casting/aliasing/asserting a
-  // WRAPPER FUNCTION REFERENCE at its invocation site (in any form).
+  // Casting or asserting a WRAPPER FUNCTION REFERENCE at its invocation site: a known gap up to cli 2.7.11,
+  // detected since 2.7.12 (a cast callee is unwrapped when a tracker is handed on).
   for (const e of [
     "cast_typed_wrapper_invoke",
     "nonnull_only_wrapper_invoke",
     "cast_any_wrapper_invoke",
     "bare_nonnull_wrapper_call",
   ]) {
-    assert(
-      `cast.known-gap.${e}`,
-      !events.has(e),
-      "this previously-confirmed gap now detects the event — behavior changed, re-check the README claim"
-    );
+    assert(`cast.wrapper-invoke.${e}`, events.has(e), "a cast or non-null wrapper reference at its call site should be detected since cli 2.7.12");
   }
 
   fs.rmSync(cwd, { recursive: true, force: true });

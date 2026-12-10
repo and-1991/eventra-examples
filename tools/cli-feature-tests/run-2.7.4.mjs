@@ -199,7 +199,7 @@ const dynamicLines = (all) => [...all.matchAll(/^~ (\S+?):(\d+) .*\[(\w+): /gm)]
 }
 
 // ---------------------------------------------------------------------------
-// 4. array patterns the scan does not follow: reported since 2.7.5 (FINDINGS #18, was silent and listed as a wrapper)
+// 4. array patterns: reported since 2.7.5 (FINDINGS #18), read at each call since 2.7.12 except a nested ...rest
 // ---------------------------------------------------------------------------
 {
   const dir = project({
@@ -222,22 +222,16 @@ const dynamicLines = (all) => [...all.matchAll(/^~ (\S+?):(\d+) .*\[(\w+): /gm)]
   const dynPattern = [...r.all.matchAll(/^~ (\S+?):(\d+) .*\[pattern: /gm)].map((m) => Number(m[2]));
   const firstLine = SDK.split("\n").length; // 1-based line of the first function below the header
   assert("pattern.the-followed-first-name-of-a-rest-tuple-is-found", ev.includes("gap_nested_first"), JSON.stringify(ev));
-  for (const n of ["gap_nested_rest", "gap_plain_array", "gap_nested_array", "gap_in_object", "gap_via_const"]) assert(`pattern.names-behind-the-pattern-are-still-not-found.${n}`, !ev.includes(n), JSON.stringify(ev));
+  // cli 2.7.12 reads array patterns at each call: only rest[0] of a `...rest` nested in the tuple stays a pattern.
+  for (const n of ["gap_plain_array", "gap_nested_array", "gap_in_object", "gap_via_const", "gap_indexed"]) assert(`pattern.read-at-each-call-since-2.7.12.${n}`, ev.includes(n), JSON.stringify(ev));
+  assert("pattern.nested-rest-still-not-found", !ev.includes("gap_nested_rest"), JSON.stringify(ev));
   assert("pattern.followed-forms-stay-wrappers", ev.includes("ok_followed") && ev.includes("ok_followed_obj"), JSON.stringify(ev));
-  assert("pattern.five-track-calls-are-reported-with-cause-pattern", dynPattern.length === 5, `${dynPattern.length} | ${r.all}`);
+  assert("pattern.only-the-nested-rest-call-is-reported-with-cause-pattern", dynPattern.length === 1 && dynPattern[0] === firstLine, `${dynPattern.length} | ${r.all}`);
   assert("pattern.the-message-says-the-calls-are-not-read", /the calls of this function are not read/.test(r.all), r.all);
-  const wrapperBlock = r.all.split("Inside a wrapper")[1] ?? "";
-  const patternLines = new Set(dynPattern);
-  const wrapperLines = [...wrapperBlock.matchAll(/^~ \S+?:(\d+) /gm)].map((m) => Number(m[1]));
-  // line of the nestedRest function holds one followed call and one pattern call, so it may appear in both blocks;
-  // every OTHER pattern line must not be presented as a wrapper
-  const falseWrapper = [...patternLines].filter((l) => wrapperLines.includes(l) && l !== firstLine);
-  assert("pattern.pattern-calls-are-not-presented-as-wrappers (the untrue message of 2.7.4)", falseWrapper.length === 0, JSON.stringify({ patternLines: [...patternLines], wrapperLines }));
-  assert("pattern.args[0]-on-a-rest-array-stays-dynamic-not-pattern", !ev.includes("gap_indexed") && /indexed\(\.\.\.\)|t\.track\(\.\.\.\) \[expression/.test(r.all), r.all);
   const strict = run(["sync", "--strict"], dir);
-  assert("pattern.sync-strict-fails-on-them", strict.code !== 0, `${strict.code} ${strict.all}`);
+  assert("pattern.sync-strict-fails-on-it", strict.code !== 0, `${strict.code} ${strict.all}`);
   const chk = run(["check"], dir);
-  assert("pattern.check-says-the-scan-is-not-clean", /not clean: \d+ dynamic event names/.test(chk.all), chk.all);
+  assert("pattern.check-says-the-scan-is-not-clean", /not clean: 1 dynamic event name/.test(chk.all), chk.all);
   // Analytics.track(category, action): two arguments make one name (seen in Outline) is not supported
   const two = project({ "src/two.ts": SDK + 'function track(category: string, action: string) { t.track(category + ":" + action); }\ntrack("billing", "paid");\n' });
   const rt = run(["sync"], two);

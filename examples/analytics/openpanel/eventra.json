@@ -1,0 +1,54 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "openpanel_annual_faq_opened",
+    "openpanel_any_tracker_used",
+    "openpanel_array_param_used",
+    "openpanel_billing_toggled",
+    "openpanel_contact_clicked",
+    "openpanel_docs_opened",
+    "openpanel_import_star_const_used",
+    "openpanel_namespace_const_used",
+    "openpanel_plan_chosen",
+    "openpanel_plan_viewed",
+    "openpanel_rest_index_used"
+  ],
+  "functionWrappers": [
+    {
+      "name": "sendByIndex"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "track"
+    },
+    {
+      "name": "trackEvent"
+    }
+  ],
+  "plugins": [],
+  "sinks": [
+    {
+      "preset": "openpanel"
+    }
+  ],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      ".next",
+      ".git",
+      "coverage",
+      ".svelte-kit",
+      ".astro",
+      ".angular",
+      "**/*.{test,spec}.{ts,tsx,js,jsx}",
+      "**/__tests__/**",
+      "**/__mocks__/**"
+    ]
+  }
+}

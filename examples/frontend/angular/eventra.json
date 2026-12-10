@@ -1,19 +1,56 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "angular_aliased_component",
+    "angular_any_tracker",
+    "angular_args_index",
+    "angular_array_param",
+    "angular_attribute_click",
+    "angular_cast_tracker",
     "angular_click",
     "angular_control_flow_else_click",
     "angular_control_flow_if_click",
     "angular_dynamic_field_click",
     "angular_dynamic_getter_click",
+    "angular_hook_member",
+    "angular_import_star",
+    "angular_input_any_name",
+    "angular_interpolated_attr",
+    "angular_interpolated_step",
+    "angular_namespace_const",
     "angular_ngif_click",
     "angular_page_view",
-    "angular_template_literal_click"
+    "angular_passed_tracker",
+    "angular_template_literal_click",
+    "angular_typed_event"
   ],
-  "functionWrappers": [],
+  "functionWrappers": [
+    {
+      "name": "TrackedButtonComponent"
+    },
+    {
+      "name": "makeCapture"
+    },
+    {
+      "name": "send"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    }
+  ],
   "plugins": [
     "@eventra_dev/cli-plugin-angular"
+  ],
+  "sinks": [
+    {
+      "attribute": "data-analytics"
+    }
   ],
   "sync": {
     "include": [

@@ -1,12 +1,33 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
     "cloudflare_after_timeout",
+    "cloudflare_any_tracker",
+    "cloudflare_args_index",
+    "cloudflare_array_param",
+    "cloudflare_cast_tracker",
+    "cloudflare_hook_member",
+    "cloudflare_import_star",
+    "cloudflare_namespace_const",
+    "cloudflare_passed_tracker",
     "cloudflare_request",
-    "cloudflare_test"
+    "cloudflare_test",
+    "cloudflare_typed_event"
   ],
-  "functionWrappers": [],
+  "functionWrappers": [
+    {
+      "name": "makeTrack"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    }
+  ],
   "plugins": [],
   "sync": {
     "include": [

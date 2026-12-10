@@ -1,0 +1,24 @@
+{
+  "name": "openpanel-eventra",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "sync": "eventra sync",
+    "check": "eventra check"
+  },
+  "dependencies": {
+    "@openpanel/web": "^1.5.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "devDependencies": {
+    "@eventra_dev/eventra-cli": "^2.7.12",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.0.0",
+    "vite": "^5.0.0"
+  }
+}

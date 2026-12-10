@@ -1,16 +1,44 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "next_any_tracker",
+    "next_args_index",
+    "next_array_param",
+    "next_attribute_click",
+    "next_callback_prop",
+    "next_cast_tracker",
     "next_click",
-    "next_page_view"
+    "next_hook_member",
+    "next_import_star",
+    "next_namespace_const",
+    "next_page_view",
+    "next_passed_tracker",
+    "next_typed_event",
+    "next_with_request"
   ],
   "functionWrappers": [
     {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
+    {
       "name": "trackFeature"
+    },
+    {
+      "name": "useCapture"
     }
   ],
   "plugins": [],
+  "sinks": [
+    {
+      "attribute": "data-analytics"
+    }
+  ],
   "sync": {
     "include": [
       "**/*.{ts,tsx,js,jsx}"

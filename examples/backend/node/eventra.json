@@ -1,10 +1,30 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
-    "node_started"
+    "node_any_tracker",
+    "node_args_index",
+    "node_array_param",
+    "node_cast_tracker",
+    "node_hook_member",
+    "node_import_star",
+    "node_namespace_const",
+    "node_passed_tracker",
+    "node_started",
+    "node_typed_event"
   ],
   "functionWrappers": [
+    {
+      "name": "makeSender"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
     {
       "name": "trackFeature"
     }

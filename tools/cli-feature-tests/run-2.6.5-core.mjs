@@ -409,25 +409,26 @@ function testPluginMessages() {
   assert("plugin-msg.typo-short-one-line", /skipping plugin "@eventra_dev\/plugin-vue"/.test(r.all) && !/\n\s+at /.test(r.all) && r.all.length < 600, r.all);
   assert("plugin-msg.typo-says-what-to-use", /Did you mean @eventra_dev\/cli-plugin-vue/.test(r.all), r.all);
   assert("plugin-msg.typo-scan-continues", r.code === 0 && events(cwd).has("pm1"), `exit ${r.code}`);
-  // non-official spec
+  // non-official spec (since 2.7.x only the four official names are loaded, a fixed list, not a name pattern)
+  const FIXED = /only the official plugins can be loaded \(@eventra_dev\/cli-plugin-angular, -astro, -svelte and -vue\)/;
   cfg(cwd, { plugins: ["left-pad"] }, { include: ["src/**/*.ts"] });
   r = run(["sync"], cwd);
-  assert("plugin-msg.non-official-explained-no-stack", /only official @eventra_dev\/cli-plugin-\* packages/.test(r.all) && !/\n\s+at /.test(r.all), r.all);
-  // official name that is not installed
+  assert("plugin-msg.non-official-explained-no-stack", FIXED.test(r.all) && !/\n\s+at /.test(r.all), r.all);
+  // a name in the @eventra_dev scope that is not one of the four is skipped the same way, and the scan goes on
   cfg(cwd, { plugins: ["@eventra_dev/cli-plugin-doesnotexist"] }, { include: ["src/**/*.ts"] });
-  r = run(["check"], cwd);
-  assert("plugin-msg.missing-names-the-plugin-no-stack", /@eventra_dev\/cli-plugin-doesnotexist/.test(r.all) && !/\n\s+at |Require stack/.test(r.all) && r.all.trim().split("\n").length <= 3, r.all);
-  assert("plugin-msg.missing-says-what-to-install", /npm install|pnpm add|yarn add|install/i.test(r.all), `message has no install hint: ${r.all.trim().replace(/\n/g, " | ")}`);
-  assert("plugin-msg.missing-exits-nonzero", r.code !== 0, `exit ${r.code}`);
-  assert("plugin-msg.missing-exact-install-command", /Install it in your project with: npm install -D @eventra_dev\/cli-plugin-doesnotexist/.test(r.all), r.all);
-  // installed but throws while loading: its own error, no install hint (2.6.7)
-  const brokenDir = path.join(cwd, "node_modules", "@eventra_dev", "cli-plugin-broken");
+  r = run(["sync"], cwd);
+  assert("plugin-msg.unknown-scope-name-skipped-with-the-fixed-list", FIXED.test(r.all) && /cli-plugin-doesnotexist/.test(r.all) && !/\n\s+at |Require stack/.test(r.all), r.all);
+  assert("plugin-msg.unknown-scope-name-scan-continues", r.code === 0 && events(cwd).has("pm1"), `exit ${r.code} ${r.all}`);
+  // an official name that is installed but throws while loading: its own error, no install hint, the scan stops
+  const brokenDir = path.join(cwd, "node_modules", "@eventra_dev", "cli-plugin-astro");
   fs.mkdirSync(brokenDir, { recursive: true });
-  fs.writeFileSync(path.join(brokenDir, "package.json"), JSON.stringify({ name: "@eventra_dev/cli-plugin-broken", version: "1.0.0", main: "index.js" }));
+  fs.writeFileSync(path.join(brokenDir, "package.json"), JSON.stringify({ name: "@eventra_dev/cli-plugin-astro", version: "1.0.0", main: "index.js" }));
   fs.writeFileSync(path.join(brokenDir, "index.js"), 'throw new Error("boom in plugin");\n');
-  cfg(cwd, { plugins: ["@eventra_dev/cli-plugin-broken"] }, { include: ["src/**/*.ts"] });
+  cfg(cwd, { plugins: ["@eventra_dev/cli-plugin-astro"] }, { include: ["src/**/*.ts"], exclude: ["node_modules"] });
   r = run(["check"], cwd);
-  assert("plugin-msg.installed-but-broken-shows-its-error-no-hint", /boom in plugin/.test(r.all) && !/Install it in your project/.test(r.all) && r.code !== 0, r.all);
+  assert("plugin-msg.installed-but-broken-shows-its-error-no-hint", /Failed to load plugin "@eventra_dev\/cli-plugin-astro": boom in plugin/.test(r.all) && !/Install it in your project/.test(r.all) && r.code !== 0, r.all);
+  // the "not installed" message cannot be produced here: the four plugins are installed in this workspace and the CLI
+  // resolves them from its own folder, so a missing official plugin is not reproducible in this repository
   cleanup(cwd);
 }
 

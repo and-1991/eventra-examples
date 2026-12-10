@@ -1,12 +1,32 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "hono_any_tracker",
+    "hono_args_index",
+    "hono_array_param",
+    "hono_cast_tracker",
     "hono_home",
+    "hono_hook_member",
+    "hono_import_star",
+    "hono_namespace_const",
+    "hono_passed_tracker",
     "hono_request",
-    "hono_response"
+    "hono_response",
+    "hono_typed_event"
   ],
   "functionWrappers": [
+    {
+      "name": "makeSender"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
     {
       "name": "trackFeature"
     }

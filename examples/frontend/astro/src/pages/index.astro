@@ -1,7 +1,27 @@
 ---
 import { trackFeature } from "../lib/tracker";
+import { makeCapture, reportMetric, useAnalytics, runNewPatterns, type Capture } from "../lib/patterns";
+import TrackedButton from "../components/TrackedButton.astro";
 
 trackFeature("astro_frontmatter_view");
+
+// The frontmatter runs on the server (per request in dev, once per page at build), so these go out from Node.
+// cli 2.7.10: a tracking function behind a type cast
+const capture = makeCapture() as Capture;
+capture("astro_cast_tracker");
+// cli 2.7.10: the tracker handed to a function that writes the name
+reportMetric(capture, 3);
+// cli 2.7.11: a member of a call result with a declared result type
+const analytics = useAnalytics();
+analytics.trackEvent("astro_hook_member");
+// cli 2.7.12 forms and SDK 2.3.0 typed names
+runNewPatterns(capture);
+
+// sink rule { "attribute": "data-analytics" } (cli 2.7.12, cli-plugin-astro 1.3.6): the bound value below is read too
+const astroAttributeBoundName = "astro_attribute_bound";
+
+// read by the define:vars script below (cli-plugin-astro 1.3.5: such a script without imports is read here)
+const defineVarsName = "astro_define_vars";
 
 const dynamicResolvable = "astro_dynamic_resolved";
 const event = "astro_shorthand_event";
@@ -36,6 +56,18 @@ const interpTail = "z";
 <button event>Boolean-shorthand event (ignored)</button>
 <button event={{}}>Empty object event (dynamic, unresolvable)</button>
 <button event={`astro_interp_${interpTail}`}>Interpolated event (braced, resolves)</button>
+
+<TrackedButton trackName="astro_props_any_name" />
+
+<!-- Event names as a data-analytics attribute; client.ts sends the attribute of whatever is clicked. -->
+<button data-analytics="astro_attribute_click">Attribute (literal)</button>
+<button data-analytics={astroAttributeBoundName}>Attribute (bound)</button>
+
+<!-- An inline script with define:vars and no imports: the plugin reads it in the frontmatter's scope, so
+     defineVarsName resolves to the const above. In the browser, trackFeature is the global client.ts sets. -->
+<script define:vars={{ defineVarsName }}>
+  document.addEventListener("DOMContentLoaded", () => trackFeature(defineVarsName));
+</script>
 
 <script type="module" src="/src/client.ts"></script>
 </body>

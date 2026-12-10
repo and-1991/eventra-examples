@@ -1,0 +1,10 @@
+---
+import { trackFeature } from "../lib/tracker";
+
+// A prop of any name that reaches a tracking call: the plugin turns Astro.props into the component's props
+// (cli-plugin-astro 1.3.5 README), so each caller's literal is an event. Runs on the server, per render.
+const { trackName, label = "Prop of any name" } = Astro.props;
+trackFeature(trackName);
+---
+
+<button>{label}</button>

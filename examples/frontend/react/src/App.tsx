@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { trackReactClick, trackReactPageView } from "./events";
+import { Patterns } from "./patterns";
 
 const REACT_JSX_DYNAMIC_ATTR_EVENT = "react_jsx_dynamic_attr_click";
 
@@ -12,6 +13,7 @@ export default function App() {
   return (
     <main style={{ padding: 40 }}>
       <h1>React Eventra</h1>
+      <Patterns />
 
       <button onClick={trackReactClick}>
         Click me

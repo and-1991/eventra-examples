@@ -30,7 +30,7 @@ tracker!.track("nonnull_only_instance_track");
 (tracker as any).track("cast_any_instance_track");
 (tracker as any)!.track("cast_any_nonnull_instance_track");
 
-// --- C: call site casts/asserts a WRAPPER FUNCTION REFERENCE before invoking it ---
+// --- C: call site casts/asserts a WRAPPER FUNCTION REFERENCE before invoking it (detected since cli 2.7.12) ---
 
 const wrapperTyped = trackFeature as (n: string) => void;
 wrapperTyped("cast_typed_wrapper_invoke");

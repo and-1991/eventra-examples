@@ -1,14 +1,34 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "nestjs_any_tracker",
+    "nestjs_args_index",
+    "nestjs_array_param",
+    "nestjs_cast_tracker",
     "nestjs_home",
+    "nestjs_hook_member",
+    "nestjs_import_star",
+    "nestjs_namespace_const",
+    "nestjs_passed_tracker",
     "nestjs_request",
-    "nestjs_response"
+    "nestjs_response",
+    "nestjs_typed_event"
   ],
   "functionWrappers": [
     {
+      "name": "makeSender"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
       "name": "track"
+    },
+    {
+      "name": "trackEvent"
     }
   ],
   "plugins": [],

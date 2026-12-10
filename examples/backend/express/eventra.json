@@ -1,11 +1,31 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "express_any_tracker",
+    "express_args_index",
+    "express_array_param",
+    "express_cast_tracker",
     "express_home",
-    "express_request"
+    "express_hook_member",
+    "express_import_star",
+    "express_namespace_const",
+    "express_passed_tracker",
+    "express_request",
+    "express_typed_event"
   ],
   "functionWrappers": [
+    {
+      "name": "makeSender"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
     {
       "name": "trackFeature"
     }

@@ -5,7 +5,16 @@
     Click me
   </button>
 
+  <app-tracked-button trackName="angular_input_any_name" />
+  <app-aliased />
+
   <button event="angular_template_literal_click">Literal template event</button>
+
+  <button attr.event="{{ interpolatedName }}">Interpolated attribute (cli-plugin-angular 1.3.9)</button>
+
+  <button attr.event="angular_{{ step }}_step">Interpolated template string</button>
+
+  <button data-analytics="angular_attribute_click">data-analytics attribute</button>
 
   <button [attr.event]="dynamicClickEvent">Dynamic field event</button>
 

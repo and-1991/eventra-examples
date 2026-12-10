@@ -1,12 +1,32 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "fastify_any_tracker",
+    "fastify_args_index",
+    "fastify_array_param",
+    "fastify_cast_tracker",
     "fastify_home",
+    "fastify_hook_member",
+    "fastify_import_star",
+    "fastify_namespace_const",
+    "fastify_passed_tracker",
     "fastify_request",
-    "fastify_response"
+    "fastify_response",
+    "fastify_typed_event"
   ],
   "functionWrappers": [
+    {
+      "name": "makeSender"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
     {
       "name": "trackFeature"
     }

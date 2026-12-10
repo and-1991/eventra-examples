@@ -1,16 +1,45 @@
 {
-  "apiKey": "",
   "endpoint": "http://localhost:4000/cli/events",
   "events": [
+    "vanilla_any_tracker",
+    "vanilla_args_index",
+    "vanilla_array_param",
+    "vanilla_attribute_click",
+    "vanilla_cast_tracker",
     "vanilla_click",
-    "vanilla_page_view"
+    "vanilla_hook_member",
+    "vanilla_import_star",
+    "vanilla_namespace_const",
+    "vanilla_page_view",
+    "vanilla_passed_tracker",
+    "vanilla_typed_event"
   ],
   "functionWrappers": [
+    {
+      "name": "makeCapture"
+    },
+    {
+      "name": "sendArgs"
+    },
+    {
+      "name": "sendFirst"
+    },
+    {
+      "name": "trackEvent"
+    },
     {
       "name": "trackFeature"
     }
   ],
   "plugins": [],
+  "dynamicEvents": [
+    "vanilla_attribute_click"
+  ],
+  "sinks": [
+    {
+      "attribute": "data-analytics"
+    }
+  ],
   "sync": {
     "include": [
       "**/*.{ts,tsx,js,jsx}"

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { analytics } from "./lib/analytics";
 import { SignupForm } from "./components/SignupForm";
 import { Projects } from "./components/Projects";
+import { TrackingPatterns } from "./components/TrackingPatterns";
 
 export function App() {
   useEffect(() => {
@@ -13,6 +14,7 @@ export function App() {
       <h1>Eventra + Segment</h1>
       <SignupForm />
       <Projects />
+      <TrackingPatterns />
     </main>
   );
 }

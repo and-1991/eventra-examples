@@ -11,6 +11,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const tracker = new Eventra({
   apiKey: process.env.EVENTRA_API_KEY ?? "test", // mock key for the local mock server
   endpoint: process.env.EVENTRA_ENDPOINT ?? "http://localhost:4000/track",
+  // eventra-sdk 2.3.0: EVENTRA_ENABLED=false makes a tracker that sends and keeps nothing (tests, local runs).
+  enabled: process.env.EVENTRA_ENABLED !== "false",
+  // Added to every event the server sends; a property of the event itself with the same name wins.
+  defaultProperties: { example: "anonymous-merge", side: "server" },
 });
 
 const app = express();

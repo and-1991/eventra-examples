@@ -30,10 +30,12 @@
     "dev:segment": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/analytics/segment dev\"",
     "dev:amplitude": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/analytics/amplitude dev\"",
     "dev:ga4": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/analytics/ga4 dev\"",
+    "dev:ga4-script": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/analytics/ga4-script-tag dev\"",
+    "dev:openpanel": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/analytics/openpanel dev\"",
     "dev:vercel": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/runtimes/vercel dev\""
   },
   "devDependencies": {
-    "@eventra_dev/eventra-cli": "^2.7.5",
+    "@eventra_dev/eventra-cli": "^2.7.12",
     "concurrently": "^9.2.1"
   }
 }
