@@ -1,11 +1,11 @@
 # Eventra + Express
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.12 / eventra-sdk 2.3.0: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
+<sub>Real session on eventra-cli 2.8.0 / eventra-sdk 2.3.1: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
 
 Express + **Eventra SDK** + **Eventra CLI**.
 
-Backend code is plain TypeScript — **full CLI support** (no SFC). See [root README](../../../README.md#frameworks-without-cli-support) for Vue/Svelte/Nuxt patterns.
+Backend code is plain TypeScript, read by the CLI with no plugin. Vue, Svelte, Astro and Angular need a plugin: see the [compatibility matrix](../../../README.md#compatibility-matrix).
 
 ---
 
@@ -79,7 +79,7 @@ eventra sync                  # discover events and write them to eventra.json
 eventra check                 # exit code 1 on drift (CI gate)
 ```
 
-**Detected events:** `express_home`, `express_request`
+**Detected events:** `express_any_tracker`, `express_args_index`, `express_array_param`, `express_cast_tracker`, `express_home`, `express_hook_member`, `express_import_star`, `express_namespace_const`, `express_passed_tracker`, `express_request`, `express_typed_event`
 
 ---
 

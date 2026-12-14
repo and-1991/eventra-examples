@@ -1,0 +1,21 @@
+# .buildkite/pipeline.yml
+# `send` reads the branch from BUILDKITE_BRANCH. EVENTRA_API_KEY: from your secrets hook or agent environment (CLI key).
+steps:
+  - label: ":mag: Eventra check"
+    command:
+      - npm ci
+      - npx eventra check
+    plugins:
+      - docker#v5.12.0:
+          image: node:22
+
+  - wait
+
+  - label: ":rocket: Eventra send"
+    branches: main
+    command:
+      - npm ci
+      - npx eventra send
+    plugins:
+      - docker#v5.12.0:
+          image: node:22

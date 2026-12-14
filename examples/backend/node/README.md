@@ -1,7 +1,7 @@
 # Eventra + Node.js
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.12 / eventra-sdk 2.3.0: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
+<sub>Real session on eventra-cli 2.8.0 / eventra-sdk 2.3.1: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
 
 Minimal Node.js + **Eventra SDK** + **Eventra CLI**.
 
@@ -76,7 +76,7 @@ eventra sync                  # discover events and write them to eventra.json
 eventra check                 # exit code 1 on drift (CI gate)
 ```
 
-**Detected events:** `node_started`
+**Detected events:** `node_any_tracker`, `node_args_index`, `node_array_param`, `node_cast_tracker`, `node_hook_member`, `node_import_star`, `node_namespace_const`, `node_passed_tracker`, `node_started`, `node_typed_event`
 
 ---
 

@@ -27,6 +27,11 @@ def srv(cmd, wait=3):
             f"sleep 6; kill -9 -- -$P 2>/dev/null || kill -9 $P 2>/dev/null || true")
 
 
+def srv3300(cmd, wait=3):
+    return (f"setsid bash -c {shlex.quote(cmd)} >/dev/null 2>&1 & P=$!; sleep {wait} && curl -sf http://localhost:3300/ >/dev/null; "
+            f"sleep 6; kill -INT -- -$P 2>/dev/null; sleep 2; kill -9 -- -$P 2>/dev/null || true")
+
+
 SDK = {
     'backend/node': ('tsx src/index.ts', f'timeout 8 {TSX} src/index.ts'),
     'backend/express': ('tsx src/index.ts & curl localhost:3000', srv(f'{TSX} src/index.ts')),
@@ -48,6 +53,23 @@ SDK = {
     'frontend/nuxt': ("trackFeature('nuxt_page_view')", tsx_e('trackFeature', ('./utils/tracker.ts', "trackFeature('nuxt_page_view');"))),
     'frontend/astro': ('trackAstroPageView()', tsx_e('trackAstroPageView', ('./src/events.ts', 'trackAstroPageView();'))),
     'frontend/angular': ('trackAngularPageView()', tsx_e('trackAngularPageView', ('./src/app/events.ts', 'trackAngularPageView();'))),
+    # Stacks added in v1.8.0 (servers use $PORT so they also run when 3000 is taken)
+    'backend/koa': ('PORT=3300 tsx src/index.ts & curl localhost:3300', srv3300(f'PORT=3300 {TSX} src/index.ts')),
+    'backend/adonisjs': ('PORT=3300 tsx bin/server.ts & curl localhost:3300', srv3300(f'PORT=3300 {TSX} bin/server.ts', 6)),
+    'runtimes/aws-lambda': ('tsx src/invoke-local.ts', f'timeout 15 {TSX} src/invoke-local.ts'),
+    'runtimes/netlify': ('tsx scripts/invoke-local.ts', f'timeout 15 {TSX} scripts/invoke-local.ts'),
+    'runtimes/bun': ('bun run src/script.ts', 'timeout 15 bun run src/script.ts'),
+    'runtimes/deno': ('deno run src/script.ts', 'timeout 60 ./node_modules/.bin/deno run --allow-net --allow-env --allow-read src/script.ts'),
+    'runtimes/electron': ('pnpm smoke   # hidden window, clicks both buttons', 'timeout 60 pnpm smoke'),
+    'mobile/react-native': ('tsx scripts/smoke.mts', f'timeout 15 {TSX} scripts/smoke.mts'),
+    'tooling/monorepo': ('tsx apps/api/src/index.ts', f'timeout 15 {TSX} apps/api/src/index.ts'),
+    'tooling/ci': ('bash scripts/test-branches.sh', 'bash scripts/test-branches.sh'),
+    'frontend/preact': ("trackFeature('preact_page_view')", tsx_e('trackFeature', ('./src/tracker.ts', "trackFeature('preact_page_view');"))),
+    'frontend/remix': ("serverTracker.track('remix_loader_view')", tsx_e('serverTracker', ('./app/lib/tracker.server.ts', "serverTracker.track('remix_loader_view', { userId: 'remix_user' });"))),
+    'frontend/solidstart': ("trackFeature('solidstart_page_view')", tsx_e('trackFeature', ('./src/lib/tracker.ts', "trackFeature('solidstart_page_view');"))),
+    'frontend/qwik': ("trackFeature('qwik_page_view')", tsx_e('trackFeature', ('./src/lib/tracker.ts', "trackFeature('qwik_page_view');"))),
+    'frontend/sveltekit': ("trackFeature('sveltekit_page_view')", tsx_e('trackFeature', ('./src/lib/tracker.ts', "trackFeature('sveltekit_page_view');"))),
+    'frontend/gatsby': ("trackFeature('gatsby_route_update')", tsx_e('trackFeature', ('./src/lib/tracker.ts', "trackFeature('gatsby_route_update');"))),
 }
 env = dict(os.environ, EVENTRA_API_KEY='test')
 
@@ -70,6 +92,8 @@ try:
         key = '/'.join(d.split('/')[-2:])
         if only and key not in only:
             continue
+        if not os.path.exists(f'{d}/eventra.json'):  # tooling/package-managers: its project is in template/
+            continue
         steps = []
         for disp, cmd in [('eventra sync', 'eventra sync'), ('eventra check', 'eventra check'),
                           ("node -p \"require('./eventra.json').events.join(' ')\"", "node -p \"require('./eventra.json').events.join(' ')\"")]:
@@ -84,7 +108,10 @@ try:
             names = [n for n in dict.fromkeys(re.findall(r'"name": "([^"]+)"', new)) if n != '@eventra_dev/eventra-sdk']
             hits = new.count('TRACK HIT')
             lines = [f'TRACK HIT x{hits}  events: ' + ', '.join(names)] if hits else ['(no TRACK HIT)']
-            steps.append({'cmd': disp + '   # → mock :4000', 'out': '\n'.join(lines), 'ec': 0})
+            if key == 'tooling/ci':  # no SDK send here: show the branch checks themselves
+                steps.append({'cmd': disp, 'out': out, 'ec': ec})
+            else:
+                steps.append({'cmd': disp + '   # → mock :4000', 'out': '\n'.join(lines), 'ec': 0})
         json.dump(steps, open(f'{S}/cap/{key.replace("/", "_")}.json', 'w'))
         print(key, [s['ec'] for s in steps], steps[-1]['out'][:70].replace('\n', ' | '), flush=True)
 finally:

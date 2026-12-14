@@ -1,7 +1,7 @@
 # Eventra + Astro
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.12 / eventra-sdk 2.3.0: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
+<sub>Real session on eventra-cli 2.8.0 / eventra-sdk 2.3.1: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
 
 Astro + **Eventra SDK** + **Eventra CLI** + **@eventra_dev/cli-plugin-astro**.
 
@@ -9,7 +9,7 @@ Astro + **Eventra SDK** + **Eventra CLI** + **@eventra_dev/cli-plugin-astro**.
 
 ## CLI and Astro
 
-`@eventra_dev/cli-plugin-astro` parses the **frontmatter fence** (`---`) of `.astro` files with the real Astro compiler — required, not optional: a `trackFeature(...)` call there is only picked up by `sync` with the plugin registered (verified live via A/B test — see the root README's [Svelte & Astro via CLI plugins](../../../README.md#svelte--astro-via-cli-plugins) section).
+`@eventra_dev/cli-plugin-astro` parses the **frontmatter fence** (`---`) of `.astro` files with the real Astro compiler — required, not optional: a `trackFeature(...)` call there is only picked up by `sync` with the plugin registered (verified live via A/B test — see the [Svelte & Astro via CLI plugins](../../../docs/FINDINGS.md#svelte--astro-via-cli-plugins) section).
 
 | Path | Detected? |
 |------|-----------|

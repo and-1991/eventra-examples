@@ -1,0 +1,42 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Eventra SDK on AWS Lambda (HTTP API + SQS)
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 10
+    Environment:
+      Variables:
+        EVENTRA_API_KEY: !Ref EventraApiKey
+        EVENTRA_ENDPOINT: https://api.eventra.dev/track
+
+Parameters:
+  EventraApiKey:
+    Type: String
+    NoEcho: true
+
+Resources:
+  HttpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.http
+      Events:
+        Root: { Type: HttpApi, Properties: { Path: /, Method: GET } }
+        Export: { Type: HttpApi, Properties: { Path: /export, Method: POST } }
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties: { EntryPoints: [src/handler.ts], Format: esm, OutExtension: [.js=.mjs] }
+
+  QueueFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.queue
+      Events:
+        Jobs: { Type: SQS, Properties: { Queue: !GetAtt JobsQueue.Arn } }
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties: { EntryPoints: [src/handler.ts], Format: esm, OutExtension: [.js=.mjs] }
+
+  JobsQueue:
+    Type: AWS::SQS::Queue

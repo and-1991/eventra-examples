@@ -1,0 +1,30 @@
+{
+  "name": "react-native-eventra",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "smoke": "tsx scripts/smoke.mts"
+  },
+  "dependencies": {
+    "@amplitude/analytics-react-native": "^1.4.0",
+    "@eventra_dev/eventra-sdk": "^2.3.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@segment/analytics-react-native": "^2.20.0",
+    "@segment/sovran-react-native": "^1.1.0",
+    "expo": "~54.0.0",
+    "posthog-react-native": "^4.0.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-get-random-values": "~1.11.0"
+  },
+  "devDependencies": {
+    "@eventra_dev/eventra-cli": "^2.8.0",
+    "@types/react": "~19.1.0",
+    "tsx": "^4.7.0",
+    "typescript": "~5.9.2"
+  }
+}

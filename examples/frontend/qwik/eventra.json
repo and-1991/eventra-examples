@@ -1,0 +1,34 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "qwik_action_export",
+    "qwik_attr_click",
+    "qwik_dynamic_attr_click",
+    "qwik_loader_view",
+    "qwik_page_view",
+    "qwik_server_rpc",
+    "qwik_signal_click"
+  ],
+  "functionWrappers": [
+    {
+      "name": "trackFeature"
+    }
+  ],
+  "plugins": [],
+  "dynamicEvents": [
+    "qwik_attr_click",
+    "qwik_dynamic_attr_click"
+  ],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      "server",
+      "tmp",
+      ".git"
+    ]
+  }
+}

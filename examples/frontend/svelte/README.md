@@ -1,7 +1,7 @@
 # Eventra + Svelte
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.12 / eventra-sdk 2.3.0: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
+<sub>Real session on eventra-cli 2.8.0 / eventra-sdk 2.3.1: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
 
 Svelte (Vite) + **Eventra SDK** + **Eventra CLI** + **@eventra_dev/cli-plugin-svelte**.
 
@@ -9,7 +9,7 @@ Svelte (Vite) + **Eventra SDK** + **Eventra CLI** + **@eventra_dev/cli-plugin-sv
 
 ## CLI and Svelte
 
-Two independent detection paths, verified live (see the root README's [Svelte & Astro via CLI plugins](../../../README.md#svelte--astro-via-cli-plugins) section for the full A/B test):
+Two independent detection paths, verified live (see the [Svelte & Astro via CLI plugins](../../../docs/FINDINGS.md#svelte--astro-via-cli-plugins) section for the full A/B test):
 
 | Path | Needs the plugin? | Example in this repo |
 |------|--------------------|-----------------------|

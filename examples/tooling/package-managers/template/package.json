@@ -1,0 +1,14 @@
+{
+  "name": "eventra-pm-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@eventra_dev/eventra-sdk": "^2.3.1"
+  },
+  "devDependencies": {
+    "@eventra_dev/eventra-cli": "^2.8.0"
+  }
+}

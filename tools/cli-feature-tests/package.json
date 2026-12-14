@@ -3,13 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node run.mjs && node run-2.6.5-core.mjs && node run-2.6.5-plugins.mjs && node run-2.6.8.mjs && node run-2.7.0.mjs && node run-2.7.4.mjs && node run-2.7.11.mjs && node run-2.7.12.mjs"
+    "test": "node run.mjs && node run-2.6.5-core.mjs && node run-2.6.5-plugins.mjs && node run-2.6.8.mjs && node run-2.7.0.mjs && node run-2.7.4.mjs && node run-2.7.11.mjs && node run-2.7.12.mjs && node run-2.8.0.mjs"
   },
   "dependencies": {
-    "@eventra_dev/eventra-sdk": "^2.3.0"
+    "@eventra_dev/eventra-sdk": "^2.3.1"
   },
   "devDependencies": {
-    "@eventra_dev/eventra-cli": "^2.7.12",
+    "@eventra_dev/eventra-cli": "^2.8.0",
     "@types/react": "18.3.31"
   }
 }

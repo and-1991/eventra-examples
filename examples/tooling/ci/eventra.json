@@ -1,0 +1,19 @@
+{
+  "events": [
+    "ci_checkout_started",
+    "ci_export_clicked"
+  ],
+  "functionWrappers": [],
+  "plugins": [],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      ".git",
+      "pipelines"
+    ]
+  }
+}

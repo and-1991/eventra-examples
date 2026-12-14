@@ -230,7 +230,8 @@ async function startServer(port, reply) {
 }
 
 // ---------------------------------------------------------------------------
-// 6. plugins: a line break inside a template event name is reported, not cut (all four)
+// 6. plugins: a line break inside a template event name never cuts it (all four). 2.6.8 to 2.7.12 rejected and
+//    listed such a name; since cli 2.8.0 the line break is removed, as the SDK does, so it reads as one word.
 // ---------------------------------------------------------------------------
 {
   const dir = project(
@@ -250,11 +251,11 @@ async function startServer(port, reply) {
   const r = run(["sync"], dir);
   const ev = events(dir);
   for (const p of ["vue", "svelte", "astro", "ng"]) {
-    assert(`newline-name.${p}.not-cut`, !ev.includes(`${p}_line`) && !ev.some((e) => e.startsWith(`${p}_line`)), JSON.stringify(ev));
-    assert(`newline-name.${p}.reported`, r.all.includes(`"${p}_line\\nbreak"`), r.all);
+    assert(`newline-name.${p}.not-cut`, !ev.includes(`${p}_line`), JSON.stringify(ev));
+    assert(`newline-name.${p}.read-as-sdk-sends`, ev.includes(`${p}_linebreak`), JSON.stringify(ev));
     assert(`newline-name.${p}.other-events-kept`, ev.includes(`${p}_ok`), JSON.stringify(ev));
   }
-  assert("newline-name.scan-not-clean", /4 event names the CLI cannot accept/.test(r.all), r.all);
+  assert("newline-name.no-rejected-names", !/event names? the CLI cannot accept/.test(r.all), r.all);
 }
 
 // ---------------------------------------------------------------------------

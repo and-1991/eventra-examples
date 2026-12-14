@@ -2,10 +2,10 @@
 
 Static analysis cannot see everything. This is the consolidated list of known gaps for `eventra-cli` and its plugins, so you can set expectations before a demo or a migration.
 
-**Current versions:** eventra-cli 2.7.1, cli-plugin-vue 1.3.3, cli-plugin-angular 1.3.5, cli-plugin-svelte/astro 1.3.2.
+**Current versions:** eventra-cli 2.8.0 (Node 20.19+), eventra-sdk 2.3.1, cli-plugin-vue 1.3.8, cli-plugin-svelte/astro 1.3.6, cli-plugin-angular 1.3.10.
 
 **Evidence level:**
-- **verified** = re-run in this repo on 2.7.1 / 1.3.5 (2026-11-16), by the CLI feature suite, an example, or a throw-away fixture.
+- **verified** = re-run in this repo by the CLI feature suite, an example, or a throw-away fixture; the whole suite last ran on 2.8.0 (2026-12-14).
 - **changelog** = stated in the upstream release notes, not re-run here.
 - **earlier** = measured on 2.5.x in the stress test ([FINDINGS.md](./FINDINGS.md#stress-test-props-of-any-name-cli-250--plugins-122-2026-10-27)) and not repeated; the generator for those 71 component/usage pairs is not in the repo.
 
@@ -17,11 +17,9 @@ Static analysis cannot see everything. This is the consolidated list of known ga
 | Remote imports (`https://esm.sh/...`), dynamic `import()` | Computed names; same handling | `dynamicEvents` | changelog |
 | Nuxt `useNuxtApp().$trackFeature(...)` (runtime injection) | Not discovered by default | Add a `sinks` rule `{ "callee": "$trackFeature" }` or import a tracker module statically | changelog (rule), verified (default miss, Nuxt example) |
 | Wrapper whose event is the **2nd** argument (`trackFeature(app, name)`) | Wrapper not recognized | Put the name first | earlier |
-| Name over 64 chars | Cut to 64 characters (no longer dropped) | Keep names short | verified |
-| Name with a character outside the allowed set | Rejected, listed with file, line and the rule ("the name has characters other than letters, digits and `$ : _ . / - [ ] ( ) # @ + & , '` and space"); `check --strict` fails | Rename the event | verified |
-| Emoji, tab, line break, control or hidden characters (for example `\u202e`) in a name | Rejected and listed; odd characters are printed as plain escapes (`\u202e`, `\x07`) | | verified |
-| `!`, `%`, `;`, `=`, `?`, `~`, `|`, `<`, `>`, `"`, `\` in a name | Rejected (2.6.0 accepted `!`; 2.6.1 does not) | | verified |
-| Letters of any language, digits, space and `$ : _ . / - [ ] ( ) # @ + &  , '` (for example `[Amplitude] Page Viewed`, `Save & Continue`) | Accepted | | verified |
+| Name over 64 chars | Cut to 64 characters, never inside an emoji (2.8.0) | Keep names short | verified |
+| Any character the SDK sends (emoji, `!`, `?`, `%`, a tab, letters of any language) | Accepted since 2.8.0, the SDK's own rule: NUL and line breaks are removed, the name is trimmed. 2.6.1 to 2.7.12 rejected everything outside letters, digits, space and `$ : _ . / - [ ] ( ) # @ + & , '`, so such an event reached the dashboard without being in the catalog | | verified (`run-2.8.0.mjs` section 1) |
+| Name that is empty after that cleaning (`track("   ")`) | Not in `events`, listed with file and line; `check --strict` fails. The SDK drops such an event too | Rename the event | verified |
 
 ### 1a. How "dynamic" names are reported (2.6.0)
 
@@ -98,7 +96,7 @@ Also measured, not promised by the notes: `const { track } = t`, `t.track.bind(t
 Each client-side item has a test (`tools/cli-feature-tests/run-2.6.8.mjs`, `tools/sdk-feature-tests/run-2.0.13.mjs`, `browser-run-2.0.13.mjs`):
 
 - File names and server text are printed as plain escapes (`src/evil\x1b[31mRED\x07.ts`), in `sync`, `check` and `send`, including error bodies.
-- A line break inside a template event name (Vue, Svelte, Astro, Angular) is listed under "event names the CLI cannot accept" instead of being recorded cut at the line break.
+- A line break inside a template event name (Vue, Svelte, Astro, Angular) is listed under "event names the CLI cannot accept" instead of being recorded cut at the line break. (Since 2.8.0 the line break is removed as the SDK does and the name is kept: `vue_line\nbreak` is `vue_linebreak`; `run-2.6.8.mjs` section 6.)
 - 20 000 calls of another analytics library in one file: more than 400 s on 2.6.7 (stopped), about 2-4 s on 2.6.8.
 - `.mts` / `.cts` with generics and `<T>value` casts: no false syntax errors. A class of your own named `Eventra` (local or imported) is not counted.
 - Vue: props named `class`, `for`, `default`, `new` no longer break the component; 40 000 `<template` in one file scan in about 1.4 s. Astro: a tag with more than 1000 attributes (or a run of unclosed `<script`) is read in part with the reason, the frontmatter still is.
@@ -222,15 +220,30 @@ What is not covered or is wrong:
 | Dotted `nameProperty` with the name from a parameter one level down (`{ track: { event: ev } }`) | the caller's name is lost, the function is not a wrapper, no message ([FINDINGS #25](./FINDINGS.md)) | section 6 |
 | Shorthand `{ event }` / `{ track }` in a `sinks` rule call inside a wrapper | the caller's name is found, but the line is also listed as a dynamic name, so `--strict` fails ([FINDINGS #26](./FINDINGS.md)); already so in 2.7.11 | section 6 |
 | Angular pipe in an interpolated `event` | reported as dynamic, printed as `event="(undefined as any)"`, not the expression written | section 9 |
-| `.html` files | not scanned, nothing printed: a `data-analytics` attribute in the vanilla example's `index.html` is not read (the attribute rule names JSX and plugin templates only) | `examples/frontend/vanilla` |
-| `dynamicEvents` | once not empty, `check --strict` ignores every dynamic name (documented), so the examples do not declare the attribute listener's names there | example READMEs |
+| `.html` files | not scanned without the Angular plugin, nothing printed: a `data-analytics` attribute in the vanilla example's `index.html` is not read (the attribute rule names JSX and plugin templates only). With the Angular plugin, since 1.3.10 an `.html` no component uses gives no events and a note (section 14) | `examples/frontend/vanilla` |
+| `dynamicEvents` | once not empty, `check --strict` ignores every dynamic name (documented). The examples of 1.7.0 do not declare one; the examples added in 1.8.0 that send `event="..."` attributes through one click listener list exactly those attribute names, a complete list, so `check --strict` passes and, since 2.8.0, `send` marks the snapshot complete | example READMEs |
 | Nuxt `components: [{ path, prefix }]` in `nuxt.config` | not read (documented) | section 8 |
 | SDK `shutdown()` | sets one 10 s budget timeout of its own (unref'd, cleared at once), also with `enabled: false`; harmless | `run-2.3.0.mjs` E3b |
 | OpenPanel delivery | the mock server has no OpenPanel route; the example shows what the CLI reads, not a live send | `examples/analytics/openpanel` |
 
+## 14. CLI 2.8.0, SDK 2.3.1, angular 1.3.10 (published 2026-12-11, checked 2026-12-14)
+
+No release note; the tarballs were compared with 2.7.12 / 2.3.0 / 1.3.9 and each change was tested. Tests: `tools/cli-feature-tests/run-2.8.0.mjs` (23 checks), `tools/sdk-feature-tests/browser-run-2.3.1.mjs` (14, Chromium). Two older checks that pinned the 2.7.12 name rule were rewritten for 2.8.0 (`run.mjs` section 8, `run-2.6.8.mjs` section 6).
+
+What holds:
+
+- Names (CLI): the SDK's rule, see section 1. Emoji, `! ? %`, a tab and other scripts are kept; NUL is removed; the name is trimmed; the 64 cut never splits an emoji; a blank name is listed and fails `--strict`.
+- `send` (CLI): `complete` is `true` only when `check --strict` would pass and `eventra.json` is up to date. When it is not, `send` prints why in one line (`dynamic`, `eventra.json is out of date`, ...). A non-empty `dynamicEvents` makes a scan with dynamic names complete. The `branch` field is unchanged.
+- `send` (CLI): an empty `events` list goes out only as a complete snapshot ("Sending an empty snapshot: the code has no events left"), so the server can mark the old names removed; an empty list that is a missing `sync` is still refused.
+- Node (CLI): `engines` is `>=20.19.0`; the README calls Node 18 and 20 past end of life and recommends 22 or 24.
+- SDK 2.3.1: a site that turns `persistQueue`, `anonymousId` or `anonymousIdCookie` off (for example when consent is withdrawn) also cleans up what an earlier visit stored: `persistQueue: false` removes the stored user, the anonymous id and the `eventra_aid` cookie; `anonymousId: false` removes the id and the cookie and keeps the user; `anonymousIdCookie: false` removes the cookie and does not read it, the id stays in localStorage. With the defaults nothing is removed.
+- angular 1.3.10: an `.html` file that no component uses (no same-named `.ts`, no `templateUrl` in its folder naming it) gives no events, and a note counts its event attributes; a template named by `templateUrl` in the same folder is read as before.
+
+Open findings 23 to 26 are unchanged on 2.8.0 (their known-gap checks in `run-2.7.12.mjs` still hold).
+
 ## 6. Not tested here
 
-- Windows and macOS (suites ran on Linux, Node 24 only; CI uses Node 20).
+- Windows and macOS (suites ran on Linux; CI uses Node 20, which needs 20.19 or later for cli 2.8.0).
 - Projects larger than the synthetic 3,000-file shapes of the 2.4/2.5 stress test; the earlier 41 s / ~3 GB report was not reproducible. Upstream says several thousand files take tens of seconds and a few GB.
-- Monorepos with several `eventra.json` roots beyond this repo's per-example layout.
+- Monorepos with several `eventra.json` roots (`examples/tooling/monorepo` has one at its root).
 - `<script define:vars>` and `{...obj}` spreads in Svelte/Astro, `v-bind="obj"` in Vue (changelog only).

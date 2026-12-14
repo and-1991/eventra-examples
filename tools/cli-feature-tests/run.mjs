@@ -136,9 +136,10 @@ function testCoreDetection() {
     assert(`core.ignored.non-sdk.${e}`, !events.has(e), "false positive — non-SDK track() call was recorded");
   }
 
-  // 8. event names are read the way the SDK sends them (cli >= 2.6.1): letters of any language, digits, space and
-  //    $ : _ . / - [ ] ( ) # @ + & , ' are accepted; a name over 64 chars is cut to 64; other characters
-  //    (! % ; = ? ~ | < > " \\, emoji, tab, line break) are rejected and listed with the reason.
+  // 8. event names follow the SDK's own rule (cli >= 2.8.0; 2.6.1 to 2.7.12 accepted only letters, digits, space and
+  //    $ : _ . / - [ ] ( ) # @ + & , '): NUL, line breaks and lone surrogates are removed, the rest is trimmed and cut
+  //    to 64, and every other character (! % ? emoji, tab) is kept. Only a name left empty is rejected and listed.
+  //    The full rule is covered in run-2.8.0.mjs.
   const longName = "this-name-is-way-too-long-to-fit-within-the-sixty-four-char-limit-1234567890";
   const raw = fs.readFileSync(path.join(cwd, "eventra.json"), "utf8");
   const cfg8 = JSON.parse(raw);
@@ -153,16 +154,9 @@ function testCoreDetection() {
     "names with spaces, & and [ ] should be accepted"
   );
   assert(
-    "core.names.unsupported-characters-rejected",
-    !cfg8.events.includes("bad chars!@#$%"),
-    "a name containing ! or % must not be written to eventra.json"
-  );
-  const namesRun = spawnSync(EVENTRA_BIN, ["sync"], { cwd, encoding: "utf8", env: process.env });
-  const namesOut = (namesRun.stdout ?? "") + (namesRun.stderr ?? "");
-  assert(
-    "core.names.rejected-name-is-listed-with-reason",
-    /bad chars/.test(namesOut) && /letters of any language/i.test(namesOut),
-    "sync should list the rejected name and say which characters a name can use"
+    "core.names.sdk-characters-accepted",
+    cfg8.events.includes("bad chars!@#$%"),
+    "cli 2.8.0: a name with ! or % is what the SDK sends, so it must be in eventra.json"
   );
 
   fs.rmSync(cwd, { recursive: true, force: true });

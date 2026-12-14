@@ -28,7 +28,7 @@ jobs:
         run: pnpm test:sdk
 
   verify-cli:
-    # sync + check + expected-events across all 23 examples/fixtures (~1.5 min).
+    # sync + check + expected-events across all 41 examples/fixtures (~1.5 min).
     # SDK smoke (next/nest/workerd dev servers) stays local: pnpm verify
     runs-on: ubuntu-24.04
 

@@ -1,9 +1,9 @@
 {
   "name": "eventra-examples",
-  "version": "1.5.3",
+  "version": "1.8.0",
   "private": true,
   "scripts": {
-    "dev": "concurrently \"pnpm dev:mock\" \"pnpm --filter express dev\"",
+    "dev": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/backend/express dev\"",
     "dev:mock": "node tools/mock-server/index.js",
     "dev:express": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/backend/express dev\"",
     "dev:fastify": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/backend/fastify dev\"",
@@ -32,10 +32,26 @@
     "dev:ga4": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/analytics/ga4 dev\"",
     "dev:ga4-script": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/analytics/ga4-script-tag dev\"",
     "dev:openpanel": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/analytics/openpanel dev\"",
-    "dev:vercel": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/runtimes/vercel dev\""
+    "dev:vercel": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/runtimes/vercel dev\"",
+    "dev:koa": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/backend/koa dev\"",
+    "dev:adonisjs": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/backend/adonisjs dev\"",
+    "dev:bun": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/runtimes/bun dev\"",
+    "dev:deno": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/runtimes/deno dev\"",
+    "dev:electron": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/runtimes/electron dev\"",
+    "dev:preact": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/frontend/preact dev\"",
+    "dev:remix": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/frontend/remix dev\"",
+    "dev:solidstart": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/frontend/solidstart dev\"",
+    "dev:qwik": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/frontend/qwik dev\"",
+    "dev:sveltekit": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/frontend/sveltekit dev\"",
+    "dev:gatsby": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/frontend/gatsby dev\"",
+    "dev:react-native": "concurrently \"pnpm dev:mock\" \"pnpm --filter ./examples/mobile/react-native start\"",
+    "test:lambda": "concurrently -k -s first \"pnpm dev:mock\" \"sleep 1 && pnpm --filter ./examples/runtimes/aws-lambda test\"",
+    "test:netlify": "concurrently -k -s first \"pnpm dev:mock\" \"sleep 1 && pnpm --filter ./examples/runtimes/netlify test\"",
+    "test:ci-branches": "pnpm --filter ./examples/tooling/ci test",
+    "test:package-managers": "concurrently -k -s first \"pnpm dev:mock\" \"sleep 1 && bash examples/tooling/package-managers/test.sh\""
   },
   "devDependencies": {
-    "@eventra_dev/eventra-cli": "^2.7.12",
+    "@eventra_dev/eventra-cli": "^2.8.0",
     "concurrently": "^9.2.1"
   }
 }

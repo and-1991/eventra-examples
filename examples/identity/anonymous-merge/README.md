@@ -1,7 +1,7 @@
 # Eventra: anonymous visitors merged into their user
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.12 / eventra-sdk 2.3.0: `sync`, `check`, detected events, and the sign-in event reaching the mock server with a user and a visitor.</sub>
+<sub>Real session on eventra-cli 2.8.0 / eventra-sdk 2.3.1: `sync`, `check`, detected events, and the sign-in event reaching the mock server with a user and a visitor.</sub>
 
 Added for eventra-sdk 2.2.0. A visitor who browses before signing in has no `userId`, so those events used to count for nobody. With an anonymous id on every event, the first event that carries the id together with a user id tells Eventra who the visitor is.
 

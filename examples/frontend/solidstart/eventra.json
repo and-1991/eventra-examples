@@ -1,0 +1,32 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "solidstart_attr_click",
+    "solidstart_dynamic_attr_click",
+    "solidstart_page_view",
+    "solidstart_server_export",
+    "solidstart_signal_click"
+  ],
+  "functionWrappers": [
+    {
+      "name": "trackFeature"
+    }
+  ],
+  "plugins": [],
+  "dynamicEvents": [
+    "solidstart_attr_click",
+    "solidstart_dynamic_attr_click"
+  ],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      ".output",
+      ".vinxi",
+      ".git"
+    ]
+  }
+}

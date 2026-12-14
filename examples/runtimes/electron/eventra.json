@@ -1,0 +1,23 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "electron_app_quit",
+    "electron_app_ready",
+    "electron_main_export",
+    "electron_renderer_click",
+    "electron_window_opened"
+  ],
+  "functionWrappers": [],
+  "plugins": [],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      "out",
+      ".git"
+    ]
+  }
+}

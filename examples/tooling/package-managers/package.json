@@ -1,0 +1,7 @@
+{
+  "name": "package-managers-eventra",
+  "private": true,
+  "scripts": {
+    "test": "bash test.sh"
+  }
+}

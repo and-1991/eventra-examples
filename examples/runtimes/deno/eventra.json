@@ -1,0 +1,21 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "deno_export_clicked",
+    "deno_request",
+    "deno_script_ran"
+  ],
+  "functionWrappers": [],
+  "plugins": [],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      ".next",
+      ".git"
+    ]
+  }
+}

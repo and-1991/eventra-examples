@@ -2,30 +2,33 @@
 
 ![demo](../assets/demo.gif)
 
-The GIF replays a real session (commands and output captured from actual runs on 2026-12-10, then rendered to frames). Flow (run on a throw-away copy of the example, the real files are untouched): `sync` finds 27 events → add a `<TrackedButton>` → `sync` finds 28 → remove it → `check` exits 1 on the stale event → `sync && check` is green → SDK call reaches the mock server (`TRACK HIT`).
+The GIF replays a real session (commands and output captured from actual runs on 2026-12-14, then rendered to frames). Flow (run on a throw-away copy of the example, the real files are untouched): `sync` finds 27 events → add a `<TrackedButton>` → `sync` finds 28 → remove it → `check` exits 1 on the stale event → `sync && check` is green → SDK call reaches the mock server (`TRACK HIT`).
 
-Real, unedited output captured on **eventra-cli 2.7.5 + cli-plugin-vue 1.3.4** (2026-12-02), from a copy of `examples/frontend/vue`:
+Real, unedited output captured on **eventra-cli 2.8.0 + cli-plugin-vue 1.3.8** (2026-12-14), from a copy of `examples/frontend/vue`. The one dynamic name is the attribute click listener in `AttributeButtons.vue`, which the Vue example leaves undeclared on purpose:
 
 ```text
 $ eventra sync
 Scanning...
-Found 14 events, 3 function wrappers
+Found 27 events, 9 function wrappers
+
+Dynamic event names:
+~ src/components/AttributeButtons.vue:15 tracker.track(...) [call: the result of a call]
 
 Inside a wrapper (each caller is checked on its own):
+~ src/components/SectionView.vue:10 trackFeature(...)
 ~ src/components/TrackedButton.vue:7 trackFeature(...)
+~ src/components/TsxSection.vue:9 trackFeature(...)
 ~ template of src/fixtures/DynamicEvents.vue: trackFeature(...)
 ~ template of src/fixtures/DynamicEvents.vue: event="unresolvedEvent"
-~ src/tracker.ts:13 tracker.track(...)
+~ src/patterns.ts:10 tracker.track(...)
+~ src/patterns.ts:18 tracker.track(...)
+~ src/patterns.ts:34 tracker.track(...)
+~ src/patterns.ts:39 tracker.track(...)
+~ src/tracker.ts:20 tracker.track(...)
+The scan was not clean: 1 dynamic event name.
 
 $ eventra check
-Checking events and function wrappers...
-
-Inside a wrapper (each caller is checked on its own):
-~ src/components/TrackedButton.vue:7 trackFeature(...)
-~ template of src/fixtures/DynamicEvents.vue: trackFeature(...)
-~ template of src/fixtures/DynamicEvents.vue: event="unresolvedEvent"
-~ src/tracker.ts:13 tracker.track(...)
-All good
+    "vue_demo_new",
 ```
 
 Notes:
@@ -44,7 +47,7 @@ Component / route → trackFeature() → tracker.track()
 
 ## Re-record
 
-All 24 GIFs are rendered from real runs by `tools/record-gifs/record.sh` (needs Python with Pillow and free ports 3000 and 4000; about 15 minutes, mostly the server examples and `pnpm verify`).
+All 40 GIFs (38 example GIFs, `assets/demo.gif`, `assets/overview.gif`) are rendered from real runs by `tools/record-gifs/record.sh` (needs Python with Pillow and free ports 3000 and 4000; about 15 minutes, mostly the server examples and `pnpm verify`).
 
 ## Live version (60 s)
 
@@ -52,4 +55,4 @@ All 24 GIFs are rendered from real runs by `tools/record-gifs/record.sh` (needs 
 2. In another terminal: `cd examples/frontend/vue && eventra watch`.
 3. Add `<TrackedButton event="demo_new" />` to `App.vue` — `eventra.json` updates on save.
 4. Click the button — `TRACK HIT` appears in the mock-server terminal.
-5. `eventra check` → `All good`.
+5. `eventra check` exits 0: `No drift, but the scan was not clean: 1 dynamic event name` (the attribute listener, see above).

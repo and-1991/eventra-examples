@@ -1,7 +1,7 @@
 # Eventra + Hono
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.12 / eventra-sdk 2.3.0: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
+<sub>Real session on eventra-cli 2.8.0 / eventra-sdk 2.3.1: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
 
 Hono + **Eventra SDK** + **Eventra CLI**.
 
@@ -79,7 +79,7 @@ eventra sync                  # discover events and write them to eventra.json
 eventra check                 # exit code 1 on drift (CI gate)
 ```
 
-**Detected events:** `hono_home`, `hono_request`, `hono_response`
+**Detected events:** `hono_any_tracker`, `hono_args_index`, `hono_array_param`, `hono_cast_tracker`, `hono_home`, `hono_hook_member`, `hono_import_star`, `hono_namespace_const`, `hono_passed_tracker`, `hono_request`, `hono_response`, `hono_typed_event`
 
 ---
 

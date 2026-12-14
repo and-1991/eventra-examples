@@ -1,0 +1,26 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "koa_error",
+    "koa_export_clicked",
+    "koa_home",
+    "koa_request"
+  ],
+  "functionWrappers": [
+    {
+      "name": "trackFeature"
+    }
+  ],
+  "plugins": [],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      ".next",
+      ".git"
+    ]
+  }
+}

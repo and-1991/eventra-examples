@@ -14,12 +14,12 @@ Working examples and a test bench for the **Eventra SDK**, **CLI** and **framewo
 
 | Package | Version | Role |
 |---|---|---|
-| [`@eventra_dev/eventra-sdk`](https://www.npmjs.com/package/@eventra_dev/eventra-sdk) | **2.3.0** | Send events from browser, Node.js and edge runtimes — batching, retry, circuit breaker, idempotency |
-| [`@eventra_dev/eventra-cli`](https://www.npmjs.com/package/@eventra_dev/eventra-cli) | **2.7.12** | Statically discover event names (`sync` / `check` / `watch` / `send`), cross-file wrappers, third-party `sinks` |
+| [`@eventra_dev/eventra-sdk`](https://www.npmjs.com/package/@eventra_dev/eventra-sdk) | **2.3.1** | Send events from browser, Node.js and edge runtimes — batching, retry, circuit breaker, idempotency |
+| [`@eventra_dev/eventra-cli`](https://www.npmjs.com/package/@eventra_dev/eventra-cli) | **2.8.0** | Statically discover event names (`sync` / `check` / `watch` / `send`), cross-file wrappers, third-party `sinks` |
 | [`@eventra_dev/cli-plugin-vue`](https://www.npmjs.com/package/@eventra_dev/cli-plugin-vue) | **1.3.8** | `.vue` SFCs (Vue, Nuxt) |
 | [`@eventra_dev/cli-plugin-svelte`](https://www.npmjs.com/package/@eventra_dev/cli-plugin-svelte) | **1.3.6** | declarative `event="..."` in `.svelte` |
 | [`@eventra_dev/cli-plugin-astro`](https://www.npmjs.com/package/@eventra_dev/cli-plugin-astro) | **1.3.6** | `.astro` frontmatter |
-| [`@eventra_dev/cli-plugin-angular`](https://www.npmjs.com/package/@eventra_dev/cli-plugin-angular) | **1.3.9** | Angular templates (`[attr.event]`) |
+| [`@eventra_dev/cli-plugin-angular`](https://www.npmjs.com/package/@eventra_dev/cli-plugin-angular) | **1.3.10** | Angular templates (`[attr.event]`) |
 
 ## Quick start
 
@@ -54,9 +54,19 @@ Real output and a step-by-step Vue session: [docs/DEMO.md](./docs/DEMO.md).
 | [Node](./examples/backend/node) · [Express](./examples/backend/express) · [Fastify](./examples/backend/fastify) · [Hono](./examples/backend/hono) · [NestJS](./examples/backend/nestjs) | native | — | yes |
 | [Anonymous visitors to user](./examples/identity/anonymous-merge) (SDK 2.2.0: `withRequest()`, `eventra_aid` cookie) | native (`withRequest()` chains since cli 2.7.5) | — | yes |
 | [Cloudflare Workers](./examples/runtimes/cloudflare) · [Vercel](./examples/runtimes/vercel) | native | — | yes |
+| [Preact](./examples/frontend/preact) · [Remix](./examples/frontend/remix) · [SolidStart](./examples/frontend/solidstart) · [Qwik](./examples/frontend/qwik) · [Gatsby](./examples/frontend/gatsby) | native (incl. JSX `event=`) | — | yes, browser and server |
+| [SvelteKit](./examples/frontend/sveltekit) (run `svelte-kit sync` first) | yes | `cli-plugin-svelte` | yes, browser and server |
+| [Koa](./examples/backend/koa) · [AdonisJS](./examples/backend/adonisjs) | native | — | yes |
+| [AWS Lambda](./examples/runtimes/aws-lambda) · [Netlify Functions](./examples/runtimes/netlify) | native | — | yes, `await flush()` per invocation |
+| [Bun](./examples/runtimes/bun) · [Deno](./examples/runtimes/deno) | native | — | yes |
+| [Electron](./examples/runtimes/electron) | native | — | yes, main process and window |
+| [React Native (Expo)](./examples/mobile/react-native) | native, plus PostHog / Segment / Amplitude RN via `sinks` | — | yes, `identify()` in memory |
+| [Monorepo](./examples/tooling/monorepo) · [CI pipelines](./examples/tooling/ci) (GitHub Actions, GitLab, Bitbucket, CircleCI, Buildkite) · [npm / yarn / pnpm / bun](./examples/tooling/package-managers) | native | — | yes |
 | [PostHog](./examples/analytics/posthog) · [Segment](./examples/analytics/segment) · [Amplitude](./examples/analytics/amplitude) · [GA4](./examples/analytics/ga4) · [GA4 by script tag](./examples/analytics/ga4-script-tag) (no package, `init` finds gtag.js, cli 2.7.11) · [OpenPanel](./examples/analytics/openpanel) (`openpanel` preset, `data-track`, cli 2.7.12) | via `sinks` | — | uses your analytics SDK |
 
-Dev scripts: `pnpm dev:<anonymous|react|vue|nuxt|astro|svelte|vanilla|angular|next|node|express|fastify|hono|nest|vercel|posthog|segment|amplitude|ga4|ga4-script|openpanel>`, `pnpm test:cf`.
+Dev scripts: `pnpm dev:<anonymous|react|vue|nuxt|astro|svelte|vanilla|angular|next|node|express|fastify|hono|nest|vercel|posthog|segment|amplitude|ga4|ga4-script|openpanel|preact|remix|solidstart|qwik|sveltekit|gatsby|koa|adonisjs|bun|deno|electron|react-native>`, `pnpm test:<cf|lambda|netlify|ci-branches|package-managers>`.
+
+Every stack that [eventra.dev/developers](https://eventra.dev/developers) lists as "Not tested yet" or "In the docs" now has a runnable example here (the rows from Preact down). Each has its own `demo.gif` except `package-managers`, whose test installs from the network.
 
 Every example also shows the tracker forms the CLI reads since 2.7.10 / 2.7.11: a tracking function behind a type cast (`useCapture() as Capture`), one handed to another function that writes the name (`reportMetric(capture)`, `download({ capture })`), and a member of a hook result with a declared type (`const analytics = useAnalytics(); analytics.trackEvent("x")`). The framework examples add a prop or input of any name, Vue `lang="tsx"`, Astro `define:vars` and an aliased Angular `Component`; Next.js and Vercel send with `withRequest(await cookies())`. Each example's README lists its events.
 
@@ -67,7 +77,7 @@ Since cli 2.7.12 / sdk 2.3.0 every example also has: a wrapper that takes the na
 ```bash
 pnpm test:cli     # CLI scenarios (detection, send, watch, check…)
 pnpm test:sdk     # SDK scenarios (batching, retry, circuit breaker…)
-pnpm verify:cli   # sync + check + expected events across all 23 examples/fixtures (also in CI)
+pnpm verify:cli   # sync + check + expected events across all 41 examples/fixtures (also in CI)
 pnpm verify       # same + live SDK smoke against the mock server (local only: needs next/nest/workerd)
 ```
 
@@ -76,7 +86,7 @@ Plus headless-Chromium browser scenarios (`tools/sdk-feature-tests/browser-run.m
 ## Repository layout
 
 ```
-examples/{frontend,backend,runtimes,analytics}/   runnable apps, each with its own eventra.json
+examples/{frontend,backend,runtimes,analytics,identity,mobile,tooling}/   runnable apps, each with its own eventra.json
 tools/cli-feature-tests · sdk-feature-tests       standalone diagnostic suites
 tools/analytics-fixture-*                         adversarial call shapes for sinks
 tools/mock-server                                 local ingestion + CLI endpoint (:4000)

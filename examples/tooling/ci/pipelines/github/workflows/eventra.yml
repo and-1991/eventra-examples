@@ -1,0 +1,26 @@
+# .github/workflows/eventra.yml
+# Pull requests: fail when the code and eventra.json disagree. main: upload the list.
+# `send` reads the branch from GITHUB_REF_NAME.
+name: Eventra
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  eventra:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Check the event list (exit 1 on drift)
+        run: npx eventra check
+      - name: Upload the event list
+        if: github.ref == 'refs/heads/main'
+        run: npx eventra send
+        env:
+          EVENTRA_API_KEY: ${{ secrets.EVENTRA_CLI_KEY }}   # a key with CLI access, not the SDK key

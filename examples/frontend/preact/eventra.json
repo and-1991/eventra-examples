@@ -1,0 +1,33 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "preact_attr_click",
+    "preact_counter_mounted",
+    "preact_dynamic_attr_click",
+    "preact_page_view",
+    "preact_signal_increment"
+  ],
+  "functionWrappers": [
+    {
+      "name": "trackFeature"
+    },
+    {
+      "name": "useTrackOnMount"
+    }
+  ],
+  "plugins": [],
+  "dynamicEvents": [
+    "preact_attr_click",
+    "preact_dynamic_attr_click"
+  ],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      ".git"
+    ]
+  }
+}

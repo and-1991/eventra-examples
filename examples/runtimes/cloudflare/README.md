@@ -1,7 +1,7 @@
 # Eventra + Cloudflare Workers
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.12 / eventra-sdk 2.3.0: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
+<sub>Real session on eventra-cli 2.8.0 / eventra-sdk 2.3.1: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
 
 Cloudflare Workers + **Eventra SDK** + **Eventra CLI**.
 
@@ -41,7 +41,7 @@ eventra sync                  # discover events and write them to eventra.json
 eventra check                 # exit code 1 on drift (CI gate)
 ```
 
-**Detected events:** `cloudflare_after_timeout`, `cloudflare_cast_tracker`, `cloudflare_hook_member`, `cloudflare_passed_tracker`, `cloudflare_request`, `cloudflare_test`
+**Detected events:** `cloudflare_after_timeout`, `cloudflare_any_tracker`, `cloudflare_args_index`, `cloudflare_array_param`, `cloudflare_cast_tracker`, `cloudflare_hook_member`, `cloudflare_import_star`, `cloudflare_namespace_const`, `cloudflare_passed_tracker`, `cloudflare_request`, `cloudflare_test`, `cloudflare_typed_event`
 
 ## Tracking functions handed around (eventra-cli 2.7.10, 2.7.11)
 

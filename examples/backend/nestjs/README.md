@@ -1,7 +1,7 @@
 # Eventra + NestJS
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.12 / eventra-sdk 2.3.0: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
+<sub>Real session on eventra-cli 2.8.0 / eventra-sdk 2.3.1: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
 
 NestJS + **Eventra SDK** + **Eventra CLI**.
 
@@ -79,7 +79,7 @@ eventra sync                  # discover events and write them to eventra.json
 eventra check                 # exit code 1 on drift (CI gate)
 ```
 
-**Detected events:** `nestjs_home`, `nestjs_request`, `nestjs_response`
+**Detected events:** `nestjs_any_tracker`, `nestjs_args_index`, `nestjs_array_param`, `nestjs_cast_tracker`, `nestjs_home`, `nestjs_hook_member`, `nestjs_import_star`, `nestjs_namespace_const`, `nestjs_passed_tracker`, `nestjs_request`, `nestjs_response`, `nestjs_typed_event`
 
 ---
 

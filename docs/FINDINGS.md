@@ -1,38 +1,6 @@
 # Eventra Examples — research notes & findings
 
-> Long-form lab notebook behind the [README](../README.md): per-plugin mechanics, anti-patterns, bug history and stress tests. Re-verified on **cli 2.5.3 / sdk 2.0.9 / vue 1.2.5 / svelte 1.2.5 / astro 1.2.4 / angular 1.2.4** (2026-11-04) — see [TEST-RESULTS.md](./TEST-RESULTS.md).
-
----
-
-## What is this?
-
-This repository demonstrates:
-
-- **Eventra SDK** ([@eventra_dev/eventra-sdk](https://www.npmjs.com/package/@eventra_dev/eventra-sdk) **2.1.2**) — send analytics events from browser, Node.js, and edge runtimes
-- **Eventra CLI** ([@eventra_dev/eventra-cli](https://www.npmjs.com/package/@eventra_dev/eventra-cli) **2.7.4**) — statically discover event names in TypeScript/JavaScript, with cross-file wrapper propagation. As of 2.0.8, the core also natively detects a declarative `event="..."`/`event={expr}` **JSX attribute** in `.tsx`/`.jsx` files — no plugin needed (verified live in the [React example](../examples/frontend/react); undocumented in the package's own README as of this version)
-- **@eventra_dev/cli-plugin-vue** ([npm](https://www.npmjs.com/package/@eventra_dev/cli-plugin-vue) **1.3.4**) — teaches the CLI to parse `.vue` SFCs directly (used by the Vue and Nuxt examples)
-- **@eventra_dev/cli-plugin-astro** ([npm](https://www.npmjs.com/package/@eventra_dev/cli-plugin-astro) **1.3.3**) — teaches the CLI to parse the frontmatter script fence of `.astro` files (used by the Astro example)
-- **@eventra_dev/cli-plugin-svelte** ([npm](https://www.npmjs.com/package/@eventra_dev/cli-plugin-svelte) **1.3.3**) — required for the declarative `event="..."` template attribute in `.svelte` files (plain `track()`/`trackFeature()` calls are scanned by the CLI core even without it — see note below)
-- **@eventra_dev/cli-plugin-angular** ([npm](https://www.npmjs.com/package/@eventra_dev/cli-plugin-angular) **1.3.6**) — teaches the CLI to parse Angular component templates (`.html`), detecting literal `event="..."` and dynamic `[attr.event]="expr"`/`[event]="expr"` bindings the same way the other plugins do for their own templates (used by the Angular example)
-
-As of CLI 2.1.0 the CLI can also read events from **third-party analytics** (PostHog, Segment, Amplitude, Google Analytics 4) via `sinks` — see [Third-party analytics](#third-party-analytics-sinks) and [examples/analytics](../examples/analytics).
-
-Each example includes `eventra.json`, runnable app code, and a **TypeScript-first** tracking pattern where needed.
-
----
-
-## Quick Start
-
-```bash
-pnpm install
-pnpm dev:react
-```
-
-| Service | URL |
-|---------|-----|
-| App | http://localhost:3000 |
-| Mock ingestion API (SDK) | http://localhost:4000/track |
-| Mock CLI endpoint | http://localhost:4000/cli/events |
+> Long-form lab notebook behind the [README](../README.md): per-plugin mechanics, anti-patterns, bug history and stress tests. Each section and finding carries the version and date it was checked on; the packages currently pinned and the latest test run are in [TEST-RESULTS.md](./TEST-RESULTS.md), what the CLI does not cover in [CLI-LIMITATIONS.md](./CLI-LIMITATIONS.md). Setup and the list of examples: the [README](../README.md).
 
 ---
 
@@ -43,11 +11,8 @@ pnpm dev:react
 ```bash
 cd examples/frontend/react   # or any example
 
-eventra init                 # creates eventra.json
-
-# Edit only mock fields:
-#   "apiKey": ""   (leave empty; export EVENTRA_API_KEY=test or use gitignored eventra.local.json)
-#   "endpoint": "http://localhost:4000/cli/events"
+eventra init                 # creates eventra.json (no apiKey in it: export EVENTRA_API_KEY=test, or the gitignored eventra.local.json)
+                             # for the mock: "endpoint": "http://localhost:4000/cli/events"
 
 eventra sync                 # scan and update events list
 eventra check                # validate config vs codebase (optional, exit 1 on drift)
@@ -65,11 +30,11 @@ After `eventra init`, `sync.include` is:
 
 | Scanned natively | Scanned via plugin | Not scanned |
 |---------|--------------------|-------------|
-| `.ts`, `.tsx`, `.js`, `.jsx`, `.svelte`*, Angular component `.ts`† | `.vue` (via `@eventra_dev/cli-plugin-vue`), `.astro` frontmatter (via `@eventra_dev/cli-plugin-astro`), Angular templates `.html` (via `@eventra_dev/cli-plugin-angular`) | inline `<script>` tags inside `.astro` body markup, Angular **inline** `template: "..."` (no separate `.html` file) |
+| `.ts`, `.tsx`, `.js`, `.jsx`, `.svelte`*, Angular component `.ts`† | `.vue` (via `@eventra_dev/cli-plugin-vue`), `.astro` frontmatter and body `<script>` (via `@eventra_dev/cli-plugin-astro`, body scripts since 1.3.0), Angular templates `.html` and inline `template: "..."` (via `@eventra_dev/cli-plugin-angular`, inline since 1.3.0; since 1.3.10 an `.html` no component uses is not counted) | plain `.html` pages without the Angular plugin |
 
 The CLI uses the **TypeScript compiler API** on plain source files. Framework dialects it doesn't understand natively (Vue SFCs, Astro frontmatter, Angular templates) need a plugin. As of `eventra-cli@2.0.8`, the JSX/TSX AST the core already walks natively also gets a declarative `event="..."`/`event={expr}` **attribute** check for free (see [React example](../examples/frontend/react)) — this is not a plugin, it's core behavior, and (as of this writing) isn't mentioned in the CLI's own README.
 
-\* As of `eventra-cli@2.0.7`, plain `track()`/`trackFeature()` **JS calls** in `.svelte` files (both the `<script>` block and inline event-handler expressions in the markup, e.g. `on:click={() => trackFeature(...)}`) are scanned out of the box, with or without `@eventra_dev/cli-plugin-svelte` registered — verified live in this repo's [Svelte example](../examples/frontend/svelte). But the plugin's own headline feature — a declarative `event="..."` template attribute, same convention as Vue's `TrackedButton` — is genuinely plugin-exclusive: an A/B test (removing the plugin from `plugins` while leaving the package installed) drops `sync` from 15 detected events straight back to those same 4 script-call-based ones. `@eventra_dev/cli-plugin-astro` is similarly required for Astro, but for its *only* detection path: a `trackFeature(...)` call in the frontmatter fence (`---`) is only picked up with the plugin registered — it is not found with the plugin package installed but left out of `eventra.json`'s `plugins` array. Also verified: the Astro plugin only parses the frontmatter fence, not arbitrary `<script>` tags placed in the `.astro` file's body markup (those stay invisible to `sync` either way — use the `events.ts` pattern below for client-side handlers).
+\* As of `eventra-cli@2.0.7`, plain `track()`/`trackFeature()` **JS calls** in `.svelte` files (both the `<script>` block and inline event-handler expressions in the markup, e.g. `on:click={() => trackFeature(...)}`) are scanned out of the box, with or without `@eventra_dev/cli-plugin-svelte` registered — verified live in this repo's [Svelte example](../examples/frontend/svelte). But the plugin's own headline feature — a declarative `event="..."` template attribute, same convention as Vue's `TrackedButton` — is genuinely plugin-exclusive: an A/B test (removing the plugin from `plugins` while leaving the package installed) drops `sync` from 15 detected events straight back to those same 4 script-call-based ones. `@eventra_dev/cli-plugin-astro` is similarly required for Astro, but for its *only* detection path: a `trackFeature(...)` call in the frontmatter fence (`---`) is only picked up with the plugin registered — it is not found with the plugin package installed but left out of `eventra.json`'s `plugins` array. At the time (plugin 1.2.x) the Astro plugin parsed only the frontmatter fence; body `<script>` tags are read since 1.3.0.
 
 † An Angular component's own class body (`.ts`, including direct SDK calls and wrapper propagation) was already scanned natively with no plugin at all, even before `@eventra_dev/cli-plugin-angular` existed — see the [Angular section](#angular-via-eventra_devcli-plugin-angular) below for what the plugin adds on top of that (the template).
 
@@ -234,82 +199,7 @@ Other pitfalls:
 
 ## Examples
 
-### Frontend
-
-| Framework | Example | CLI note |
-|-----------|---------|----------|
-| React | [./examples/frontend/react](../examples/frontend/react) | Events in `src/events.ts` |
-| Vue | [./examples/frontend/vue](../examples/frontend/vue) | **Scanned via `@eventra_dev/cli-plugin-vue`** — tracked directly in `App.vue` |
-| Svelte | [./examples/frontend/svelte](../examples/frontend/svelte) | JS calls scanned natively; **`event="..."` attributes scanned via `@eventra_dev/cli-plugin-svelte`** — `src/lib/events.ts` + direct/inline calls and `event="..."` attributes in `App.svelte` |
-| Vanilla (TS + Vite) | [./examples/frontend/vanilla](../examples/frontend/vanilla) | All in `src/*.ts` |
-| Next.js | [./examples/frontend/next](../examples/frontend/next) | Events in `lib/events.ts` |
-| Nuxt | [./examples/frontend/nuxt](../examples/frontend/nuxt) | **Scanned via `@eventra_dev/cli-plugin-vue`** — tracked directly in `pages/index.vue` |
-| Astro | [./examples/frontend/astro](../examples/frontend/astro) | **Scanned via `@eventra_dev/cli-plugin-astro`** (frontmatter only) — `src/events.ts` + a direct call in `index.astro`'s frontmatter |
-| Angular | [./examples/frontend/angular](../examples/frontend/angular) | `.ts` class body scanned natively; **template `event="..."`/`[attr.event]="expr"` scanned via `@eventra_dev/cli-plugin-angular`** — `src/app/events.ts` + literal/dynamic/`@if`-`@else`/`@for`/`*ngIf`/`*ngFor` bindings in `app.component.html` |
-
-### Backend
-
-| Framework | Example |
-|-----------|---------|
-| Node.js | [./examples/backend/node](../examples/backend/node) |
-| Express | [./examples/backend/express](../examples/backend/express) |
-| Fastify | [./examples/backend/fastify](../examples/backend/fastify) |
-| Hono | [./examples/backend/hono](../examples/backend/hono) |
-| NestJS | [./examples/backend/nestjs](../examples/backend/nestjs) |
-
-### Third-party analytics
-
-Since `eventra-cli@2.1.0` the CLI is no longer limited to the Eventra SDK: declare your existing analytics in `eventra.json` under `sinks` and its calls become event sources too, with no SDK swap. Wrappers, constants and cross-file imports resolve exactly as they do for `Eventra.track()`.
-
-```json
-{
-  "sinks": [{ "preset": "posthog" }]
-}
-```
-
-Built-in presets: `posthog`, `segment`, `amplitude`, `ga4`. Anything else can be described with a custom rule, e.g. `{ "callee": "analytics.track", "nameArg": 0 }`. `eventra init` also detects these packages in `package.json` and pre-selects the matching presets. Event names follow the SDK rules (≤ 64 chars, `a-zA-Z0-9:_./-` plus space); names such as PostHog's `$pageview` are excluded.
-
-| Platform | App | Stack | Run |
-|----------|-----|-------|-----|
-| PostHog | [./examples/analytics/posthog](../examples/analytics/posthog) | Next.js + `posthog-js` (`usePostHog()`) + `posthog-node` route handler | `pnpm dev:posthog` |
-| Segment | [./examples/analytics/segment](../examples/analytics/segment) | Vite + React + `@segment/analytics-next` | `pnpm dev:segment` |
-| Amplitude | [./examples/analytics/amplitude](../examples/analytics/amplitude) | Express + `@amplitude/analytics-node` | `pnpm dev:amplitude` |
-| Google Analytics 4 | [./examples/analytics/ga4](../examples/analytics/ga4) | Vite + React + `react-ga4` | `pnpm dev:ga4` |
-
-Each app is a small, realistic project: one analytics library, one thin `trackEvent` wrapper, event names in constants. Run `eventra sync` inside it (and `eventra init`, which detects the package and pre-selects the preset).
-
-Every other call shape the presets understand (browser + server clients, `usePostHog()` re-exports, `amplitude-js`, `gtag`, `@next/third-parties`, `vue-gtag`, wrappers of every form, custom `sinks` rules, excluded names) lives in four detector fixtures: [`tools/analytics-fixture-posthog`](./tools/analytics-fixture-posthog), [`-segment`](./tools/analytics-fixture-segment), [`-amplitude`](./tools/analytics-fixture-amplitude) and [`-ga4`](./tools/analytics-fixture-ga4). They are deliberately not realistic apps - they type-check and are scanned, never run.
-
-### Edge / Runtimes
-
-| Runtime | Example |
-|---------|---------|
-| Vercel Edge | [./examples/runtimes/vercel](../examples/runtimes/vercel) |
-| Cloudflare Workers | [./examples/runtimes/cloudflare](../examples/runtimes/cloudflare) |
-
----
-
-## Run Any Example
-
-```bash
-pnpm dev:react
-pnpm dev:vue
-pnpm dev:nuxt
-pnpm dev:astro
-pnpm dev:svelte
-pnpm dev:vanilla
-pnpm dev:angular
-pnpm dev:next
-
-pnpm dev:node
-pnpm dev:express
-pnpm dev:fastify
-pnpm dev:hono
-pnpm dev:nest
-
-pnpm dev:vercel
-pnpm test:cf
-```
+The list of examples, what each one shows and how to run it is the [compatibility matrix in the root README](../README.md#compatibility-matrix); each example's own README lists its events. Third-party analytics are read through `sinks` presets (`posthog`, `segment`, `amplitude`, `ga4`, `openpanel`) or custom rules; the adversarial call shapes for the first four live in `tools/analytics-fixture-*` (scanned, never run).
 
 ---
 
@@ -369,6 +259,8 @@ Findings from running both suites plus the plugin-specific fixtures in `examples
 | 24 | `cli-plugin-vue` **1.3.8**, `cli-plugin-svelte` **1.3.6** | Two components whose `<script>` has no `import` and that declare a variable of the same name (`const e = "a"` in A.vue, `const e = "b"` in B.vue, each `<button :event="e">`): TypeScript reads such scripts as global, so B's binding takes A's value and B's event is lost with no message. The same with `:data-track` / `data-track={n}` (new in these versions). One such component alone, different names, or an `import` in either script are read. Astro frontmatter is not affected. Already the case in vue 1.3.7 / svelte 1.3.5 | **Open, found 2026-12-10.** Pinned in `run-2.7.12.mjs` section 7 (`tpl.*-bound-with-no-import`). Real `<script setup>` files are modules for Vue, so this differs from what the app runs |
 | 25 | `eventra-cli` **2.7.12** | A dotted `nameProperty` (`{ "callee": "metadata", "nameProperty": "track.event" }`) with the name coming from a parameter one level down: `function mk(ev) { action.metadata({ track: { event: ev } }) }` with `mk("x")`. `x` is not found, `mk` is not registered as a wrapper, and the only output is the call listed under "Inside a wrapper (each caller is checked on its own)". `{ track }` as the parameter (what the README describes) works | **Open, found 2026-12-10.** Pinned in `run-2.7.12.mjs` section 6 (`rules.dotted-name-from-a-parameter`) |
 | 26 | `eventra-cli` **2.7.11 and 2.7.12** | A shorthand property in a `sinks` rule's object inside a wrapper (`function f(event) { trackEvent({ event }) }`, or `metadata({ track })` with the dotted rule): the caller's name is found, but the wrapper line is also listed as a dynamic name with the cause `variable`, so the scan is not clean and `--strict` fails. The same with `{ event: event }` written out is only listed under "Inside a wrapper" | **Open, found 2026-12-10.** Pinned in `run-2.7.12.mjs` section 6 (`rules.shorthand-property-not-reported-as-dynamic`) |
+| 27 | `eventra-sdk` **2.3.0 and 2.3.1** | From Bun and Deno the SDK labels each batch `"sdk": { "runtime": "node" }`, so the dashboard cannot tell these runtimes from Node. Events arrive, `withRequest()` reads the cookie from their Fetch `Request`, `flush()` works | **Open, found 2026-12-14** in `examples/runtimes/bun` and `examples/runtimes/deno` (both add `runtime` through `defaultProperties` instead). Not a delivery problem |
+| 28 | `eventra-cli` **2.7.12 and 2.8.0** (README) | The `posthog` preset is documented for `usePostHog()` from `posthog-js/react` and `@posthog/react`; the same hook from `posthog-react-native` is found too, which the README does not say | **Open (documentation), found 2026-12-14** in `examples/mobile/react-native` (`rn_posthog_hook_pressed`) |
 
 **Re-verification pass, 2026-11-04 (cli 2.5.3 / sdk 2.0.9 / plugins 1.2.4–1.2.5):** #1 `track(123)` still doesn't throw; #2 passes in headless Chromium (6/6); #3 astro braces form still resolves; #7 was still open on those versions (closed on plugin 1.3.0, see below); #9 `plugin.version` reports the real package version (svelte: 1.2.5); #10 not reproducible — Svelte example finds 15 events on 2.5.3 with the core scanning `.svelte` again.
 

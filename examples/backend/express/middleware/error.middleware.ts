@@ -6,6 +6,6 @@ export function errorMiddleware(
   res: Response,
   next: NextFunction
 ) {
-  console.error("🔥 Error:", err);
+  console.error("Error:", err);
   res.status(500).json({ error: "Internal Server Error" });
 }

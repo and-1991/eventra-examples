@@ -1,0 +1,22 @@
+# bitbucket-pipelines.yml
+# `send` reads the branch from BITBUCKET_BRANCH. EVENTRA_API_KEY: a secured repository variable (CLI key).
+image: node:22
+
+pipelines:
+  pull-requests:
+    "**":
+      - step:
+          name: Eventra check
+          caches: [node]
+          script:
+            - npm ci
+            - npx eventra check
+  branches:
+    main:
+      - step:
+          name: Eventra check and send
+          caches: [node]
+          script:
+            - npm ci
+            - npx eventra check
+            - npx eventra send

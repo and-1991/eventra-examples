@@ -1,0 +1,21 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "adonis_export_clicked",
+    "adonis_home",
+    "adonis_report_exported_event",
+    "adonis_request"
+  ],
+  "functionWrappers": [],
+  "plugins": [],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "build",
+      ".git"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "gatsby_attr_click",
+    "gatsby_dynamic_attr_click",
+    "gatsby_export_clicked",
+    "gatsby_function_export",
+    "gatsby_route_update"
+  ],
+  "functionWrappers": [
+    {
+      "name": "trackFeature"
+    }
+  ],
+  "plugins": [],
+  "dynamicEvents": [
+    "gatsby_attr_click",
+    "gatsby_dynamic_attr_click"
+  ],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "public",
+      ".cache",
+      ".git"
+    ]
+  }
+}

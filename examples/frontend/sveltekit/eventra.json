@@ -1,0 +1,40 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "sveltekit_action_export",
+    "sveltekit_attr_click",
+    "sveltekit_component_prop_click",
+    "sveltekit_dynamic_attr_click",
+    "sveltekit_load_view",
+    "sveltekit_page_view",
+    "sveltekit_rune_click",
+    "sveltekit_server_request"
+  ],
+  "functionWrappers": [
+    {
+      "name": "TrackedButton"
+    },
+    {
+      "name": "trackFeature"
+    }
+  ],
+  "plugins": [
+    "@eventra_dev/cli-plugin-svelte"
+  ],
+  "dynamicEvents": [
+    "sveltekit_attr_click",
+    "sveltekit_component_prop_click",
+    "sveltekit_dynamic_attr_click"
+  ],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "build",
+      ".svelte-kit",
+      ".git"
+    ]
+  }
+}

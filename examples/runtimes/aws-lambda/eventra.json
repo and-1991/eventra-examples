@@ -1,0 +1,21 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "lambda_export_clicked",
+    "lambda_http_request",
+    "lambda_sqs_message"
+  ],
+  "functionWrappers": [],
+  "plugins": [],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      ".next",
+      ".git"
+    ]
+  }
+}

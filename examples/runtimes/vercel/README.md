@@ -1,13 +1,13 @@
 # Eventra + Vercel Edge
 
 ![demo](./demo.gif)
-<sub>Real session on eventra-cli 2.7.12 / eventra-sdk 2.3.0: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
+<sub>Real session on eventra-cli 2.8.0 / eventra-sdk 2.3.1: `sync`, `check`, detected events, and an SDK call reaching the mock server.</sub>
 
 Vercel Edge (Next.js API route) + **Eventra SDK** + **Eventra CLI**.
 
 Events in `app/api/track/route.ts` — plain TypeScript, full CLI support.
 
-For App Router pages with `.vue`/`.tsx` UI, see [root README](../../../README.md#frameworks-without-cli-support).
+For App Router pages, see the [Next.js example](../../frontend/next).
 
 ---
 
@@ -44,7 +44,7 @@ eventra sync                  # discover events and write them to eventra.json
 eventra check                 # exit code 1 on drift (CI gate)
 ```
 
-**Detected events:** `vercel_api_hit`, `vercel_cast_tracker`, `vercel_hook_member`, `vercel_passed_tracker`, `vercel_request`, `vercel_with_request`
+**Detected events:** `vercel_any_tracker`, `vercel_api_hit`, `vercel_args_index`, `vercel_array_param`, `vercel_cast_tracker`, `vercel_hook_member`, `vercel_import_star`, `vercel_namespace_const`, `vercel_passed_tracker`, `vercel_request`, `vercel_typed_event`, `vercel_with_request`
 
 ## Tracking functions handed around (eventra-cli 2.7.10, 2.7.11)
 

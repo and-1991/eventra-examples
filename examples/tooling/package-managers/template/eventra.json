@@ -1,0 +1,8 @@
+{
+  "events": ["pm_installed_and_ran"],
+  "plugins": [],
+  "sync": {
+    "include": ["**/*.{ts,tsx,js,jsx}"],
+    "exclude": ["node_modules", "dist", ".git"]
+  }
+}

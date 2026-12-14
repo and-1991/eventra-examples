@@ -1,0 +1,12 @@
+{
+  "name": "@acme/analytics",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./events": "./src/events.ts"
+  },
+  "dependencies": {
+    "@eventra_dev/eventra-sdk": "^2.3.1"
+  }
+}

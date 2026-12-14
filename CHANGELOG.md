@@ -10,6 +10,45 @@ Switch between versions: `pnpm use-version v1.2.0` (see [docs/VERSIONS.md](./doc
 
 _Nothing yet._
 
+## [1.8.0] — 2026-12-14
+
+Pinned: **cli 2.8.0 · sdk 2.3.1 · vue 1.3.8 · svelte 1.3.6 · astro 1.3.6 · angular 1.3.10**
+
+### Changed (cli 2.8.0, sdk 2.3.1, angular 1.3.10)
+- `@eventra_dev/eventra-cli` 2.7.12 → 2.8.0, `@eventra_dev/eventra-sdk` 2.3.0 → 2.3.1, `cli-plugin-angular` 1.3.9 → 1.3.10, all published 2026-12-11 with no release note; read from the tarball diffs. Section 14 of [docs/CLI-LIMITATIONS.md](./docs/CLI-LIMITATIONS.md) lists each change and its test.
+- CLI 2.8.0 takes the SDK's name rule (emoji, `!`, `?` kept; NUL and line breaks removed), so two checks that pinned the old rule were rewritten: `run.mjs` section 8 and `run-2.6.8.mjs` section 6. The CLI now needs Node 20.19 or later.
+- New tests: `tools/cli-feature-tests/run-2.8.0.mjs` (23: names, `send` completeness and its reasons, the empty snapshot, `engines`, angular `.html` no component uses) and `tools/sdk-feature-tests/browser-run-2.3.1.mjs` (14: turning `persistQueue`, `anonymousId` or `anonymousIdCookie` off removes what an earlier visit stored).
+- `pnpm-workspace.yaml`: `overrides` moved above `minimumReleaseAgeExclude`, because `tools/auto-update.mjs apply` rewrites everything from that key to the end of the file.
+- All GIFs re-recorded on the new versions.
+
+### Added
+- A runnable example for each of the 21 stacks that [eventra.dev/developers](https://eventra.dev/developers) listed as "Not tested yet" or "In the docs". Each one has its own `eventra.json`, README with its events, an entry in `tools/verify-all.sh` and a `dev:` or `test:` script:
+  - frontend: `preact`, `remix` (Remix 2, `.server`/`.client` trackers), `solidstart` (server function), `qwik` (`routeLoader$`, `routeAction$`, `server$`), `sveltekit` (Svelte 5, hooks, load, form action, `cli-plugin-svelte`), `gatsby` (`onRouteUpdate`, Gatsby Function);
+  - backend: `koa` (Koa 3), `adonisjs` (AdonisJS 6: provider with `shutdown()` flush, middleware, emitter listener);
+  - runtimes: `aws-lambda` (HTTP API + SQS handlers, SAM template), `netlify` (Functions 2.0 + scheduled), `bun`, `deno`, `electron` (main process and window);
+  - mobile: `react-native` (Expo 54, `identify()`/`reset()`, PostHog / Segment / Amplitude React Native through `sinks`);
+  - tooling: `monorepo` (workspace package, per-app alias, `init` across members), `ci` (GitHub Actions, GitLab CI, Bitbucket Pipelines, CircleCI, Buildkite pipelines and a script that checks the `branch` each one sends), `package-managers` (npm, yarn, pnpm, bun).
+- Server-side examples among them send with `withRequest(request, userId)` on the framework's own request object (Fetch `Request`, Node `IncomingMessage`, Gatsby's Express-style request).
+- `pnpm-workspace.yaml`: monorepo example members; `deno` and `electron` in `allowBuilds`; overrides `@solidjs/start>seroval` (^1.9.0) and `@builder.io/qwik-city>undici` (^7.0.0), see the SolidStart and Qwik READMEs.
+
+### Verified
+- Suites on cli 2.8.0 / sdk 2.3.1: CLI 692 / 692, SDK 230 / 230, browser 105 / 105.
+- Every example has a `demo.gif` except `tooling/package-managers` (its test installs from the network); `tools/record-gifs/capture.py` knows the new ones, Koa and AdonisJS run there on `PORT=3300`.
+- `pnpm verify` ALL PASSED: 41 CLI checks (16 new), 32 SDK smoke runs (16 new), 0 failures. `tsc --noEmit` passes in every new example.
+- In headless Chromium every browser and server event of Preact, Remix, SolidStart, Qwik, SvelteKit and Gatsby reached the mock server. Electron (`pnpm smoke`) sent from both processes. Bun and Deno servers read `eventra_aid` with `withRequest()`. React Native: `expo export --platform android` bundles, `identify()` and `reset()` work under `navigator.product = "ReactNative"`.
+- `eventra check` passes in the monorepo with no `node_modules`; `eventra init --yes` at its root finds `posthog-js` from one app. `eventra send` reports the branch from `GITHUB_REF_NAME`, `CI_COMMIT_REF_NAME`, `BITBUCKET_BRANCH`, `CIRCLE_BRANCH` and `BUILDKITE_BRANCH`.
+- Observed: from Bun and Deno the SDK labels the batch `"runtime": "node"`; the `posthog` preset also finds `usePostHog()` from `posthog-react-native`, which the CLI README does not list.
+- Not covered: running the pipeline files on the CI services, a real device or emulator for React Native, Yarn 2+, a deploy to AWS or Netlify.
+
+### Removed
+- `vercel` in the repository root: a stray copy of an old `tools/verify-all.sh`, committed by accident in 1.7.0 and used by nothing.
+
+### Fixed
+- `pnpm dev` filtered on a package name that does not exist (`express`); it now runs the Express example as `pnpm dev:express` does.
+- Root `package.json` version was 1.5.3 since 1.5.3; it is 1.8.0.
+- Example READMEs: the "Detected events" line had fallen behind `eventra.json` in seven examples (it is now generated from it), and two linked to a root README section that no longer exists.
+- Express error middleware printed an emoji.
+
 ## [1.7.0] — 2026-12-10
 
 Pinned: **cli 2.7.12 · sdk 2.3.0 · vue 1.3.8 · svelte 1.3.6 · astro 1.3.6 · angular 1.3.9**

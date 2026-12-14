@@ -1,0 +1,22 @@
+# .gitlab-ci.yml
+# `send` reads the branch from CI_COMMIT_REF_NAME. EVENTRA_API_KEY: a masked CI/CD variable (CLI key).
+image: node:22
+
+stages: [check, upload]
+
+eventra:check:
+  stage: check
+  script:
+    - npm ci
+    - npx eventra check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+eventra:send:
+  stage: upload
+  script:
+    - npm ci
+    - npx eventra send
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

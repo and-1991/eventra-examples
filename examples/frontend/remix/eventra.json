@@ -1,0 +1,32 @@
+{
+  "endpoint": "http://localhost:4000/cli/events",
+  "events": [
+    "remix_action_export",
+    "remix_attr_click",
+    "remix_client_click",
+    "remix_dynamic_attr_click",
+    "remix_loader_view",
+    "remix_page_view"
+  ],
+  "functionWrappers": [
+    {
+      "name": "trackClient"
+    }
+  ],
+  "plugins": [],
+  "dynamicEvents": [
+    "remix_attr_click",
+    "remix_dynamic_attr_click"
+  ],
+  "sync": {
+    "include": [
+      "**/*.{ts,tsx,js,jsx}"
+    ],
+    "exclude": [
+      "node_modules",
+      "build",
+      ".cache",
+      ".git"
+    ]
+  }
+}

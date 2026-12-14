@@ -1,0 +1,26 @@
+# .circleci/config.yml
+# `send` reads the branch from CIRCLE_BRANCH. EVENTRA_API_KEY: a project environment variable or context (CLI key).
+version: 2.1
+
+jobs:
+  eventra:
+    docker:
+      - image: cimg/node:22.12
+    steps:
+      - checkout
+      - run: npm ci
+      - run:
+          name: Eventra check (exit 1 on drift)
+          command: npx eventra check
+      - when:
+          condition:
+            equal: [main, << pipeline.git.branch >>]
+          steps:
+            - run:
+                name: Eventra send
+                command: npx eventra send
+
+workflows:
+  eventra:
+    jobs:
+      - eventra

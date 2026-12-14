@@ -34,6 +34,23 @@ EXPECTED[analytics/amplitude]="User Registered|Order Placed|Subscription Cancell
 EXPECTED[analytics/ga4-script-tag]="ga4script_page_opened ga4script_newsletter_subscribed ga4script_price_list_downloaded ga4script_array_param_used ga4script_rest_index_used ga4script_faq_opened ga4script_contact_opened"
 EXPECTED[analytics/openpanel]="openpanel_plan_viewed openpanel_plan_chosen openpanel_billing_toggled openpanel_annual_faq_opened openpanel_docs_opened openpanel_contact_clicked openpanel_array_param_used openpanel_rest_index_used openpanel_namespace_const_used openpanel_import_star_const_used openpanel_any_tracker_used"
 EXPECTED[analytics/ga4]="add_to_cart begin_checkout purchase product_details_opened cast_event_used passed_event_used hook_member_used array_param_used rest_index_used namespace_const_used import_star_const_used any_tracker_used"
+# Stacks the developers page listed as untested or docs-only (added in v1.8.0)
+EXPECTED[backend/koa]="koa_error koa_export_clicked koa_home koa_request"
+EXPECTED[backend/adonisjs]="adonis_export_clicked adonis_home adonis_report_exported_event adonis_request"
+EXPECTED[runtimes/bun]="bun_export_clicked bun_not_found bun_request bun_script_ran"
+EXPECTED[runtimes/deno]="deno_export_clicked deno_request deno_script_ran"
+EXPECTED[runtimes/aws-lambda]="lambda_export_clicked lambda_http_request lambda_sqs_message"
+EXPECTED[runtimes/netlify]="netlify_export_clicked netlify_function_hit netlify_scheduled_run"
+EXPECTED[runtimes/electron]="electron_app_quit electron_app_ready electron_main_export electron_renderer_click electron_window_opened"
+EXPECTED[frontend/preact]="preact_attr_click preact_counter_mounted preact_dynamic_attr_click preact_page_view preact_signal_increment"
+EXPECTED[frontend/remix]="remix_action_export remix_attr_click remix_client_click remix_dynamic_attr_click remix_loader_view remix_page_view"
+EXPECTED[frontend/solidstart]="solidstart_attr_click solidstart_dynamic_attr_click solidstart_page_view solidstart_server_export solidstart_signal_click"
+EXPECTED[frontend/qwik]="qwik_action_export qwik_attr_click qwik_dynamic_attr_click qwik_loader_view qwik_page_view qwik_server_rpc qwik_signal_click"
+EXPECTED[frontend/sveltekit]="sveltekit_action_export sveltekit_attr_click sveltekit_component_prop_click sveltekit_dynamic_attr_click sveltekit_load_view sveltekit_page_view sveltekit_rune_click sveltekit_server_request"
+EXPECTED[frontend/gatsby]="gatsby_attr_click gatsby_dynamic_attr_click gatsby_export_clicked gatsby_function_export gatsby_route_update"
+EXPECTED[mobile/react-native]="RN Amplitude Purchase|RN Segment Purchase|rn_app_opened|rn_export_pressed|rn_posthog_hook_pressed|rn_posthog_purchase|rn_signed_in|rn_signed_out"
+EXPECTED[tooling/monorepo]="monorepo_api_inline monorepo_api_started monorepo_checkout_completed monorepo_web_checkout_button monorepo_web_posthog_purchase"
+EXPECTED[tooling/ci]="ci_checkout_started ci_export_clicked"
 EXPECTED[tools/analytics-fixture-posthog]="posthog_browser_loaded posthog_invoice_paid posthog_plan_changed posthog_upgrade_click posthog_share_click posthog_toolbar_save posthog_signup posthog_checkout_started posthog_search posthog_export_csv posthog_dual_event"
 EXPECTED[tools/analytics-fixture-segment]="segment_browser_loaded segment_invoice_paid segment_upgrade_click segment_toolbar_save segment_signup segment_search segment_export_csv segment_audit_export segment_dual_event"
 EXPECTED[tools/analytics-fixture-amplitude]="amplitude_browser_loaded amplitude_object_form amplitude_legacy_log_event amplitude_legacy_instance_event amplitude_legacy_client_event amplitude_invoice_paid amplitude_signup amplitude_checkout amplitude_export_csv amplitude_dual_event"
@@ -88,6 +105,7 @@ echo "Mock OK"
 echo ""
 echo "=== CLI sync + check ==="
 # Nuxt auto-imports are resolved from the generated .nuxt/imports.d.ts
+[ -f "$ROOT/examples/frontend/sveltekit/.svelte-kit/tsconfig.json" ] || (cd "$ROOT/examples/frontend/sveltekit" && pnpm exec svelte-kit sync >/dev/null 2>&1) || echo "warning: svelte-kit sync failed"
 [ -f "$ROOT/examples/frontend/nuxt/.nuxt/imports.d.ts" ] || (cd "$ROOT/examples/frontend/nuxt" && pnpm exec nuxt prepare >/dev/null 2>&1) || echo "warning: nuxt prepare failed"
 for key in $(echo "${!EXPECTED[@]}" | tr ' ' '\n' | sort); do
   case "$key" in tools/*) dir="$ROOT/$key" ;; *) dir="$ROOT/examples/$key" ;; esac
@@ -140,6 +158,25 @@ sdk_ok angular timeout 8 bash -c "cd \"$ROOT/examples/frontend/angular\" && \"$T
 
 kill_port 3000
 sdk_ok vercel bash -c "cd \"$ROOT/examples/runtimes/vercel\" && pnpm exec next dev -p 3000 & sleep 14 && curl -sf http://localhost:3000/api/track >/dev/null && sleep 2; fuser -k 3000/tcp 2>/dev/null || true"
+
+# Stacks added in v1.8.0
+kill_port 3000
+sdk_ok koa bash -c "cd \"$ROOT/examples/backend/koa\" && \"$TSX\" src/index.ts & sleep 3 && curl -sf http://localhost:3000/ >/dev/null && sleep 2; fuser -k 3000/tcp 2>/dev/null || true"
+kill_port 3000
+sdk_ok adonisjs bash -c "cd \"$ROOT/examples/backend/adonisjs\" && \"$TSX\" bin/server.ts & sleep 5 && curl -sf http://localhost:3000/ >/dev/null && sleep 2; fuser -k 3000/tcp 2>/dev/null || true"
+sdk_ok aws-lambda timeout 15 bash -c "cd \"$ROOT/examples/runtimes/aws-lambda\" && \"$TSX\" src/invoke-local.ts"
+sdk_ok netlify timeout 15 bash -c "cd \"$ROOT/examples/runtimes/netlify\" && \"$TSX\" scripts/invoke-local.ts"
+sdk_ok deno timeout 60 bash -c "cd \"$ROOT/examples/runtimes/deno\" && ./node_modules/.bin/deno run --allow-net --allow-env --allow-read src/script.ts"
+if command -v bun >/dev/null; then sdk_ok bun timeout 15 bash -c "cd \"$ROOT/examples/runtimes/bun\" && bun run src/script.ts"; else echo "SKIP bun (not installed)"; fi
+sdk_ok react-native timeout 15 bash -c "cd \"$ROOT/examples/mobile/react-native\" && \"$TSX\" scripts/smoke.mts"
+sdk_ok monorepo timeout 15 bash -c "cd \"$ROOT/examples/tooling/monorepo\" && \"$TSX\" apps/api/src/index.ts"
+sdk_ok preact timeout 8 bash -c "cd \"$ROOT/examples/frontend/preact\" && \"$TSX\" -e \"import { trackFeature } from './src/tracker.ts'; trackFeature('preact_page_view');\""
+sdk_ok remix timeout 8 bash -c "cd \"$ROOT/examples/frontend/remix\" && \"$TSX\" -e \"import { serverTracker } from './app/lib/tracker.server.ts'; serverTracker.track('remix_loader_view', { userId: 'remix_user' });\""
+sdk_ok solidstart timeout 8 bash -c "cd \"$ROOT/examples/frontend/solidstart\" && \"$TSX\" -e \"import { trackFeature } from './src/lib/tracker.ts'; trackFeature('solidstart_page_view');\""
+sdk_ok qwik timeout 8 bash -c "cd \"$ROOT/examples/frontend/qwik\" && \"$TSX\" -e \"import { trackFeature } from './src/lib/tracker.ts'; trackFeature('qwik_page_view');\""
+sdk_ok sveltekit timeout 8 bash -c "cd \"$ROOT/examples/frontend/sveltekit\" && \"$TSX\" -e \"import { trackFeature } from './src/lib/tracker.ts'; trackFeature('sveltekit_page_view');\""
+sdk_ok gatsby timeout 8 bash -c "cd \"$ROOT/examples/frontend/gatsby\" && \"$TSX\" -e \"import { trackFeature } from './src/lib/tracker.ts'; trackFeature('gatsby_route_update');\""
+if [ -n "${DISPLAY:-}" ]; then sdk_ok electron timeout 60 bash -c "cd \"$ROOT/examples/runtimes/electron\" && pnpm smoke"; else echo "SKIP electron (no DISPLAY)"; fi
 
 fi
 
