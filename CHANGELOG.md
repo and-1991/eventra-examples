@@ -10,6 +10,14 @@ Switch between versions: `pnpm use-version v1.2.0` (see [docs/VERSIONS.md](./doc
 
 _Nothing yet._
 
+## [1.8.1] — 2026-12-14
+
+Pinned: **cli 2.8.0 · sdk 2.3.1 · vue 1.3.8 · svelte 1.3.6 · astro 1.3.6 · angular 1.3.10** (unchanged)
+
+### Fixed
+- GitHub release notes: links to repository files, such as [docs/CLI-LIMITATIONS.md](./docs/CLI-LIMITATIONS.md), were relative and did not open from the release page. `.github/workflows/release.yml` now points them at the files of the tag.
+- `CHANGELOG.md`: compare links added for 1.6.0 to 1.8.1.
+
 ## [1.8.0] — 2026-12-14
 
 Pinned: **cli 2.8.0 · sdk 2.3.1 · vue 1.3.8 · svelte 1.3.6 · astro 1.3.6 · angular 1.3.10**
@@ -412,6 +420,12 @@ Pinned: cli ^0.1.16 · sdk latest
 Pinned: sdk latest
 - Initial set: backend (Node, Express, Fastify, Hono, NestJS), frontend (React, Vue, Svelte, Astro, Next, Nuxt, Vanilla), runtimes (Cloudflare, Vercel) and the mock server.
 
+[Unreleased]: https://github.com/and-1991/eventra-examples/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/and-1991/eventra-examples/compare/v1.8.0...v1.8.1
+[1.8.0]: https://github.com/and-1991/eventra-examples/compare/v1.7.0...v1.8.0
+[1.7.0]: https://github.com/and-1991/eventra-examples/compare/v1.6.1...v1.7.0
+[1.6.1]: https://github.com/and-1991/eventra-examples/compare/v1.6.0...v1.6.1
+[1.6.0]: https://github.com/and-1991/eventra-examples/compare/v1.5.3...v1.6.0
 [1.5.3]: https://github.com/and-1991/eventra-examples/compare/v1.5.2...v1.5.3
 [1.5.2]: https://github.com/and-1991/eventra-examples/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/and-1991/eventra-examples/compare/v1.5.0...v1.5.1

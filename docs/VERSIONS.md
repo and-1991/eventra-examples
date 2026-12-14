@@ -6,7 +6,8 @@ This repo is versioned with git tags. Each tag pins a specific set of Eventra pa
 
 | Repo version | Date | eventra-cli | eventra-sdk | vue | svelte | astro | angular | Highlights |
 |---|---|---|---|---|---|---|---|---|
-| **v1.8.0** | 2026-12-14 | 2.8.0 | 2.3.1 | 1.3.8 | 1.3.6 | 1.3.6 | 1.3.10 | cli 2.8.0, sdk 2.3.1, angular 1.3.10 (no notes, tarballs diffed and tested); 21 new examples for every stack eventra.dev/developers listed as untested or docs-only; suites 692 + 230 + 105, `pnpm verify` green; findings 27, 28 |
+| **v1.8.1** | 2026-12-14 | 2.8.0 | 2.3.1 | 1.3.8 | 1.3.6 | 1.3.6 | 1.3.10 | release notes link repository files to the tag; no package change |
+| v1.8.0 | 2026-12-14 | 2.8.0 | 2.3.1 | 1.3.8 | 1.3.6 | 1.3.6 | 1.3.10 | cli 2.8.0, sdk 2.3.1, angular 1.3.10 (no notes, tarballs diffed and tested); 21 new examples for every stack eventra.dev/developers listed as untested or docs-only; suites 692 + 230 + 105, `pnpm verify` green; findings 27, 28 |
 | v1.7.0 | 2026-12-10 | 2.7.12 | 2.3.0 | 1.3.8 | 1.3.6 | 1.3.6 | 1.3.9 | cli 2.7.8 to 2.7.12, sdk 2.2.2 to 2.3.0, all plugins; new tracker forms and sdk 2.3.0 options in every example, new examples `analytics/ga4-script-tag` and `analytics/openpanel`; suites 670 + 230 + 91, `pnpm verify` green, all 24 GIFs re-recorded; findings 19 to 22 closed, 23 to 26 open |
 | v1.6.1 | 2026-12-02 | 2.7.5 | 2.2.1 | 1.3.4 | 1.3.3 | 1.3.3 | 1.3.6 | cli 2.7.5 and sdk 2.2.1 fix findings 16 to 18 found in 1.6.0 (checked here, tests turned into ordinary checks); suites 497 + 182 + 91, `pnpm verify` green, all 22 GIFs re-recorded |
 | v1.6.0 | 2026-12-02 | 2.7.4 | 2.2.0 | 1.3.4 | 1.3.3 | 1.3.3 | 1.3.6 | sdk 2.2.0 (anonymous visitors), cli 2.7.3 / 2.7.4 covered; suites 484 + 178 + 91, `pnpm verify` green, all 22 GIFs re-recorded; new example `identity/anonymous-merge`; 3 open findings |
