@@ -42,6 +42,11 @@ jobs:
             git show "origin/${{ github.event.repository.default_branch }}:CHANGELOG.md" > CHANGELOG.md
             bash tools/release-notes.sh "$TAG" > notes.md
           fi
+          # CHANGELOG.md links are relative to the repository root, which a release page is not:
+          # point them at the tagged files (`./docs/X.md`, `examples/a` -> .../blob/$TAG/...).
+          # Absolute URLs, anchors and mailto: are left alone.
+          base="https://github.com/${{ github.repository }}/blob/$TAG/" \
+            perl -i -pe 's{\]\((?!https?:|#|mailto:)(?:\./)?([^)\s]+)\)}{]($ENV{base}$1)}g' notes.md
           {
             echo
             echo "---"
